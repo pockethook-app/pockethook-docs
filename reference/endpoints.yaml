@@ -1,0 +1,416 @@
+# Every route the documentation specifies, with the page that owns it.
+#
+# Source of truth: the page named in `page`. This file adds nothing the pages
+# do not state. Paths in `page` are relative to the repository root.
+#
+# Path roots (protocol/transport-and-auth.md, "URL roots"):
+#   server_url        the server URL itself, exactly as stored, query included (only the chat POST)
+#   under_server_url  the server URL's path, a trailing "/" removed, then the route; query and fragment dropped
+#   origin            scheme, host and port only (uploads)
+#   own_url           an absolute URL stored as its own setting (polling URL, plain health check URL,
+#                     Dashboard tab page)
+#
+# Auth values:
+#   bearer   Authorization: Bearer <token>
+#   none     the app sends no token (the URL or the body is the credential, or the request is a web view load)
+#
+# capability: the capability name that must be advertised in X-PocketHook-Capabilities before the
+# app calls the route; "none" for the base contract and for routes that need no capability.
+
+endpoints:
+  # Base contract
+  - method: POST
+    path: <server URL>
+    root: server_url
+    auth: bearer
+    capability: none
+    summary: Send a message (chat request); answers a JSON array of reply items.
+    page: protocol/chat-request.md
+
+  - method: GET
+    path: /health
+    root: under_server_url
+    auth: bearer (must also answer without a token; never 401)
+    capability: none (plain "true"); status-v1 for the JSON answer
+    summary: Capability discovery in X-PocketHook-Capabilities, and server status.
+    page: protocol/capabilities-and-health.md
+
+  - method: GET
+    path: <plain health check URL>
+    root: own_url
+    auth: none
+    capability: none
+    summary: Optional older connection test that answers plain text "true".
+    page: protocol/transport-and-auth.md
+
+  # Pairing
+  - method: POST
+    path: /app-pairing/redeem
+    root: under_server_url (the QR's serverURL, always the origin root)
+    auth: none (the one-time code in the body is the credential)
+    capability: none (any server that shows a pairing QR)
+    summary: Exchange the QR's code for the name, token, health check URL, polling URL and fetch message.
+    page: protocol/pairing-and-setup.md
+
+  - method: POST
+    path: /pairing/relocate
+    root: under_server_url (the server URL the device has saved now)
+    auth: bearer (the device being moved)
+    capability: relocate-v1
+    summary: Move a paired device to another address of the same server.
+    page: protocol/pairing-and-setup.md
+
+  # Deliveries and durable requests
+  - method: POST
+    path: /deliveries/ack
+    root: under_server_url
+    auth: bearer
+    capability: result-acks-v1
+    summary: Receipt for delivered items.
+    page: protocol/deliveries-and-durable-requests.md
+
+  - method: GET
+    path: <polling URL>
+    root: own_url (the SDK and the Mac Server serve <server URL>/jobs/<pollKey>)
+    auth: none (the key in the path is the credential)
+    capability: result-acks-v1
+    summary: Tokenless check of whether deliveries wait.
+    page: protocol/deliveries-and-durable-requests.md
+
+  - method: POST
+    path: /chat-requests/cancel
+    root: under_server_url
+    auth: bearer
+    capability: chat-requests-v1
+    summary: Stop a kept request (also a feed turn).
+    page: protocol/deliveries-and-durable-requests.md
+
+  - method: POST
+    path: /intent-jobs/status
+    root: under_server_url
+    auth: bearer
+    capability: chat-requests-v1 or intent-jobs-v1
+    summary: Status of kept chat, Siri and Shortcuts requests (and feed turns).
+    page: protocol/deliveries-and-durable-requests.md
+
+  # Siri, Shortcuts and claims
+  - method: POST
+    path: /shortcuts/claim
+    root: under_server_url
+    auth: bearer
+    capability: shortcut-claims-v1 (the app claims whenever an item carries a shortcutActionId)
+    summary: Ask permission to run a Shortcut with an action id; granted once, ever.
+    page: protocol/siri-shortcuts-share-and-origin.md
+
+  # Questions
+  - method: GET
+    path: /questions?pending=1
+    root: under_server_url
+    auth: bearer
+    capability: questions-v1 (&threads=1 also needs feed-v1)
+    summary: The person's questions that wait for an answer.
+    page: protocol/questions.md
+
+  - method: GET
+    path: /questions/<id>
+    root: under_server_url
+    auth: bearer
+    capability: questions-lookup-v1
+    summary: One question by its id.
+    page: protocol/questions.md
+
+  - method: POST
+    path: /questions/<id>/answer
+    root: under_server_url
+    auth: bearer
+    capability: questions-v1 (a text answer needs questions-text-v1)
+    summary: Answer a question by id with a button answer or text.
+    page: protocol/questions.md
+
+  - method: POST
+    path: /questions/<id>/ignore
+    root: under_server_url
+    auth: bearer
+    capability: feed-v1
+    summary: Set a feed-thread question aside, or show it again.
+    page: protocol/questions.md
+
+  # Live events and activity
+  - method: GET
+    path: /events
+    root: under_server_url
+    auth: bearer
+    capability: events-v1
+    summary: Server-Sent Events stream of changed topics; hints only.
+    page: protocol/live-events-and-activity.md
+
+  - method: POST
+    path: /chat/activity
+    root: under_server_url
+    auth: bearer
+    capability: chat-activity-v1 (with chat-requests-v1)
+    summary: What the server is doing for a chat.
+    page: protocol/live-events-and-activity.md
+
+  - method: POST
+    path: /chat/progress
+    root: under_server_url
+    auth: bearer
+    capability: chat-activity-v1 (with chat-requests-v1, and verbose true in the last snapshot)
+    summary: Short progress lines for a chat request.
+    page: protocol/live-events-and-activity.md
+
+  - method: POST
+    path: /chat/closing
+    root: under_server_url
+    auth: bearer
+    capability: chat-closing-v1 (first-party name)
+    first_party: true
+    summary: Ask the server to save what a conversation should remember before the app clears it.
+    page: protocol/live-events-and-activity.md
+
+  # Links, mentions and pictures
+  - method: POST
+    path: /chat/links
+    root: under_server_url
+    auth: bearer
+    capability: chat-links-v1
+    summary: Fetch again the extras a reply carried.
+    page: protocol/links-mentions-and-avatars.md
+
+  - method: GET
+    path: /mentions
+    root: under_server_url
+    auth: bearer
+    capability: mentions-v1
+    summary: The directory of people and servers to mention (optional ?q=).
+    page: protocol/links-mentions-and-avatars.md
+
+  - method: GET
+    path: /avatars/<id>?v=<version>&size=<n>
+    root: under_server_url
+    auth: bearer
+    capability: avatars-v1 (server picture) or people-avatars-v1 (a person's)
+    summary: A square PNG picture; HEAD gives the same answer without a body.
+    also_methods: [HEAD]
+    page: protocol/links-mentions-and-avatars.md
+
+  # Attachments
+  - method: POST
+    path: /uploads
+    root: origin
+    auth: bearer
+    capability: uploads-v1 (multi-attachments-v1 adds upload ids, the 200 replay and error codes)
+    summary: Upload one file; answers the stored file name for a [FILE:] marker.
+    page: protocol/attachments.md
+
+  - method: GET
+    path: /uploads/<file>
+    root: origin
+    auth: bearer
+    capability: uploads-v1 (?size=thumb, ETag and HEAD need multi-attachments-v1; byte ranges need video-v1)
+    summary: Serve an uploaded file to its owner only.
+    also_methods: [HEAD]
+    page: protocol/attachments.md
+
+  - method: HEAD
+    path: /uploads
+    root: origin
+    auth: bearer
+    capability: video-v1
+    summary: Upload progress of a resumable upload (x-pockethook-upload-id).
+    page: protocol/attachments.md
+
+  - method: POST
+    path: /uploads (with Content-Range)
+    root: origin
+    auth: bearer
+    capability: video-v1
+    summary: One piece of a resumable upload.
+    page: protocol/attachments.md
+
+  - method: GET
+    path: /chat/voice
+    root: under_server_url
+    auth: bearer
+    capability: chat-voice-v1
+    summary: Whether voice mode is available now for this person.
+    page: protocol/attachments.md
+
+  # Calls
+  - method: GET
+    path: /chat/duplex
+    root: under_server_url
+    auth: bearer
+    capability: chat-duplex-v1
+    summary: The call offer.
+    page: protocol/calls.md
+
+  - method: POST
+    path: /chat/duplex (action start)
+    root: under_server_url
+    auth: bearer
+    capability: chat-duplex-v1
+    summary: Start a call.
+    page: protocol/calls.md
+
+  - method: POST
+    path: /chat/duplex (action exchange)
+    root: under_server_url
+    auth: bearer
+    capability: chat-duplex-v1
+    summary: Exchange audio and events, about every 100 ms.
+    page: protocol/calls.md
+
+  - method: POST
+    path: /chat/duplex (action stop)
+    root: under_server_url
+    auth: bearer
+    capability: chat-duplex-v1
+    summary: End a call.
+    page: protocol/calls.md
+
+  # Feed: reading
+  - method: GET
+    path: /feed
+    root: under_server_url
+    auth: bearer
+    capability: feed-v1
+    summary: The person's list of thread cards (readers=1 and public=1 with feed-visibility-v2).
+    page: protocol/feed-reading.md
+
+  - method: GET
+    path: /feed?q=<words>
+    root: under_server_url
+    auth: bearer
+    capability: feed-v1 (with search in features of GET /feed/prefs)
+    summary: Search threads.
+    page: protocol/feed-reading.md
+
+  - method: GET
+    path: /feed/changes?since=<token>
+    root: under_server_url
+    auth: bearer
+    capability: feed-v1
+    summary: Threads changed since a change token.
+    page: protocol/feed-reading.md
+
+  - method: GET
+    path: /feed/threads/<id>
+    root: under_server_url
+    auth: bearer
+    capability: feed-v1
+    summary: A thread's card and posts.
+    page: protocol/feed-reading.md
+
+  - method: GET
+    path: /feed/files/<id>
+    root: under_server_url
+    auth: bearer
+    capability: feed-v1 (ranges with video-v1)
+    summary: A file of a thread.
+    also_methods: [HEAD]
+    page: protocol/feed-reading.md
+
+  # Feed: writing
+  - method: POST
+    path: /feed/threads
+    root: under_server_url
+    auth: bearer
+    capability: feed-v1 (visibility and expectReaders need feed-visibility-v1; everyone needs feed-visibility-v2)
+    summary: Create a thread.
+    page: protocol/feed-writing-and-visibility.md
+
+  - method: POST
+    path: /feed/threads/<id>/posts
+    root: under_server_url
+    auth: bearer
+    capability: feed-v1 (invite needs feed-visibility-v1)
+    summary: Post in a thread.
+    page: protocol/feed-writing-and-visibility.md
+
+  - {method: POST, path: /feed/threads/<id>/read, root: under_server_url, auth: bearer, capability: feed-v1, summary: "Mark posts read up to a seq.", page: protocol/feed-writing-and-visibility.md}
+  - {method: POST, path: /feed/threads/<id>/archive, root: under_server_url, auth: bearer, capability: feed-v1, summary: "Archive a thread for this person.", page: protocol/feed-writing-and-visibility.md}
+  - {method: POST, path: /feed/threads/<id>/unarchive, root: under_server_url, auth: bearer, capability: feed-v1, summary: "Unarchive a thread for this person.", page: protocol/feed-writing-and-visibility.md}
+  - {method: POST, path: /feed/threads/<id>/mute, root: under_server_url, auth: bearer, capability: feed-v1, summary: "Mute or unmute a thread.", page: protocol/feed-writing-and-visibility.md}
+  - {method: POST, path: /feed/threads/<id>/clear, root: under_server_url, auth: bearer, capability: feed-v1, summary: "Hide posts up to a seq from this person's view only.", page: protocol/feed-writing-and-visibility.md}
+  - {method: POST, path: /feed/threads/<id>/people, root: under_server_url, auth: bearer, capability: feed-v1, summary: "Add or remove people.", page: protocol/feed-writing-and-visibility.md}
+  - {method: POST, path: /feed/threads/<id>/leave, root: under_server_url, auth: bearer, capability: feed-v1, summary: "Leave a thread.", page: protocol/feed-writing-and-visibility.md}
+  - {method: POST, path: /feed/threads/<id>/title, root: under_server_url, auth: bearer, capability: feed-v1 (titles feature), summary: "Set or remove a thread title.", page: protocol/feed-writing-and-visibility.md}
+  - {method: POST, path: /feed/threads/<id>/delete, root: under_server_url, auth: bearer, capability: feed-v1, summary: "Delete a thread for everyone.", page: protocol/feed-writing-and-visibility.md}
+  - {method: POST, path: /feed/threads/<id>/posts/<postId>/delete, root: under_server_url, auth: bearer, capability: feed-v1, summary: "Delete one of the person's own posts.", page: protocol/feed-writing-and-visibility.md}
+
+  - method: GET
+    path: /feed/prefs
+    root: under_server_url
+    auth: bearer
+    capability: feed-v1
+    summary: The person's feed preferences and the server's feed features.
+    page: protocol/feed-writing-and-visibility.md
+
+  - method: PUT
+    path: /feed/prefs
+    root: under_server_url
+    auth: bearer
+    capability: feed-v1
+    summary: Change the person's feed preferences.
+    page: protocol/feed-writing-and-visibility.md
+
+  - method: GET
+    path: /feed/audience
+    root: under_server_url
+    auth: bearer
+    capability: feed-v1 (allows.public, everyone, everyoneMore, sharedWith and outsiders belong to feed-visibility-v2)
+    summary: Who the person can start a new thread with.
+    page: protocol/feed-writing-and-visibility.md
+
+  - method: POST
+    path: /feed/threads/<id>/visibility
+    root: under_server_url
+    auth: bearer (only the thread's creator)
+    capability: feed-visibility-v1 (everyone needs feed-visibility-v2)
+    summary: Make a thread private or open.
+    page: protocol/feed-writing-and-visibility.md
+
+  # Direct messages
+  - {method: GET, path: /direct, root: under_server_url, auth: bearer, capability: direct-v1, summary: "The person's conversation list.", page: protocol/direct-messages.md}
+  - {method: GET, path: "/direct/changes?since=<token>", root: under_server_url, auth: bearer, capability: direct-v1, summary: "Conversations changed since a change token.", page: protocol/direct-messages.md}
+  - {method: GET, path: /direct/conversations/<id>, root: under_server_url, auth: bearer, capability: direct-v1, summary: "A conversation's messages.", page: protocol/direct-messages.md}
+  - {method: GET, path: /direct/people, root: under_server_url, auth: bearer, capability: direct-v1, summary: "People the person may write to.", page: protocol/direct-messages.md}
+  - {method: GET, path: /direct/files/<id>, also_methods: [HEAD], root: under_server_url, auth: bearer, capability: direct-v1, summary: "A file of a message.", page: protocol/direct-messages.md}
+  - {method: POST, path: /direct/conversations, root: under_server_url, auth: bearer, capability: direct-v1, summary: "Open a conversation with a person.", page: protocol/direct-messages.md}
+  - {method: POST, path: /direct/conversations/<id>/messages, root: under_server_url, auth: bearer, capability: direct-v1, summary: "Send a message (x-pockethook-request-id required).", page: protocol/direct-messages.md}
+  - {method: POST, path: /direct/conversations/<id>/read, root: under_server_url, auth: bearer, capability: direct-v1, summary: "Mark messages read up to a seq.", page: protocol/direct-messages.md}
+  - {method: POST, path: /direct/conversations/<id>/archive, root: under_server_url, auth: bearer, capability: direct-v1, summary: "Archive a conversation.", page: protocol/direct-messages.md}
+  - {method: POST, path: /direct/conversations/<id>/unarchive, root: under_server_url, auth: bearer, capability: direct-v1, summary: "Unarchive a conversation.", page: protocol/direct-messages.md}
+  - {method: POST, path: /direct/conversations/<id>/mute, root: under_server_url, auth: bearer, capability: direct-v1, summary: "Mute or unmute a conversation.", page: protocol/direct-messages.md}
+  - {method: POST, path: /direct/conversations/<conversation>/messages/<message>/delete, root: under_server_url, auth: bearer, capability: direct-v1, summary: "Delete one of the person's own messages.", page: protocol/direct-messages.md}
+  - {method: POST, path: /direct/conversations/<id>/clear, root: under_server_url, auth: bearer, capability: direct-clear-v1 (with direct-v1), summary: "Clear a conversation for this person only.", page: protocol/direct-messages.md}
+  - {method: GET, path: /direct/prefs, root: under_server_url, auth: bearer, capability: direct-v1, summary: "The person's messaging preferences.", page: protocol/direct-messages.md}
+  - {method: PUT, path: /direct/prefs, root: under_server_url, auth: bearer, capability: direct-v1, summary: "Turn receiving messages on or off.", page: protocol/direct-messages.md}
+  - {method: POST, path: /direct/blocks, root: under_server_url, auth: bearer, capability: direct-v1, summary: "Block or unblock a person.", page: protocol/direct-messages.md}
+
+  # Dashboard tab (a web page, not part of the chat protocol)
+  - method: GET
+    path: <personalUIURL>
+    root: own_url
+    auth: none (web view cookies only; the bearer token is never sent)
+    capability: none
+    summary: The server's own web page shown in the Dashboard tab.
+    page: protocol/dashboard-tab-page.md
+
+# Routes the app can call whose shapes are given only in outline, as optional
+# feed groups. The SDK does not serve them. A server that does not implement a
+# group must leave it out of `features` in GET /feed/prefs.
+optional_feed_groups:
+  - {method: GET, path: /feed/tasks, group: tasks, page: protocol/feed-writing-and-visibility.md}
+  - {method: POST, path: /feed/tasks/<id>/destination, group: tasks, page: protocol/feed-writing-and-visibility.md}
+  - {method: GET, path: /feed/threads/<id>/memory, group: memory, page: protocol/feed-writing-and-visibility.md}
+  - {method: POST, path: /feed/threads/<id>/memory, group: memory, page: protocol/feed-writing-and-visibility.md}
+  - {method: GET, path: "/feed/threads/<id>/memory?list=1", group: memoryList, page: protocol/feed-writing-and-visibility.md}
+  - {method: POST, path: /feed/related, group: related, page: protocol/feed-writing-and-visibility.md}
+  - {method: POST, path: /feed/threads/<id>/assistants, group: several servers per thread (not a features group), page: protocol/feed-writing-and-visibility.md}
+
+# Routes named but not specified in the public pages.
+mentioned_only:
+  - {method: POST, path: /app-pairing/code, summary: "A paired device asks the Mac Server for a QR for another device of the same person.", page: mac-server/setup-and-pairing.md}

@@ -1,0 +1,99 @@
+# PocketHook
+
+> PocketHook is the iPhone app for the server you run. The app sends what the person writes, taps, dictates or shares to a server they add over HTTPS and draws what that server answers. This repository documents the iPhone app 2.0, the PocketHook Mac Server (beta 0.1.x), the TypeScript SDK (0.5.0, published on npm) and the whole public protocol between the app and any server.
+
+The protocol is small at its base: the app POSTs each message to the server URL and shows the JSON reply items it gets back, and it reads `GET <server URL>/health` to learn which optional capabilities the server offers (`X-PocketHook-Capabilities`). Every other feature is optional and has a capability name. Replies are never streamed. Paths are relative to this repository. Machine-readable lists of capabilities, endpoints, error codes and limits are under reference/; the pages are the source of truth.
+
+## Start
+
+- [README](README.md): what PocketHook is, where to start by audience, and the state of each product.
+- [AGENTS](AGENTS.md): ordered recipe for a coding agent to build a compatible server, and the hard rules of the protocol.
+- [Contributing](CONTRIBUTING.md): issues welcome, pull requests not accepted, what never to post, and reporting security problems privately.
+- [Licence](LICENSE): the documentation is licensed under CC BY 4.0.
+
+## Quick start
+
+- [Minimal server](quickstart/minimal-server.md): the smallest server the app works with, with plain Node.js, any webhook service or the SDK.
+- [HTTPS for your server](quickstart/https-for-your-server.md): what the app checks and three ways to give a server a trusted HTTPS address.
+- [Walkthrough](quickstart/walkthrough.md): one session request by request, from the pairing QR to an upload, with full HTTP exchanges.
+- [Conformance checklist](quickstart/conformance-checklist.md): base, per-capability and safety checks with curl probes, and the rule for what to advertise.
+
+## Protocol
+
+- [Overview](protocol/overview.md): roles, the base contract (chat POST and GET /health), capabilities, the reliability model, no streaming, and a page map.
+- [Transport and authentication](protocol/transport-and-auth.md): URL roots, HTTPS rules, the bearer token, routes without a token, common headers, redirects, body limits and timeouts.
+- [Capabilities and health](protocol/capabilities-and-health.md): GET /health, the capabilities header, how the app caches it, the status-v1 JSON, and the table of every public capability.
+- [Chat request](protocol/chat-request.md): the chat POST body and headers, origin, ping, the fetch message, limits and timeouts.
+- [Reply items](protocol/reply-items.md): every field of a reply item, the envelopes the app accepts, and which native component an item draws.
+- [Errors](protocol/errors.md): the error envelope, other accepted shapes, what the app does for each status, and the codes it acts on by name.
+- [Pairing and setup](protocol/pairing-and-setup.md): the pairing QR, POST /app-pairing/redeem, manual setup, and moving a device to a new address (relocate-v1).
+- [Deliveries and durable requests](protocol/deliveries-and-durable-requests.md): deliveries with receipts, the tokenless poll, request ids, 202, stop and status (result-acks-v1, chat-requests-v1).
+- [Siri, Shortcuts, Share and origin](protocol/siri-shortcuts-share-and-origin.md): requests from Siri, the Shortcuts app and the Share sheet, the origin field, running Shortcuts and shortcut claims.
+- [Questions](protocol/questions.md): questions kept under an id, twin answer buttons (Yes and No for every yes-or-no question), text answers and lookup (questions-v1, -text-v1, -lookup-v1).
+- [Live events and activity](protocol/live-events-and-activity.md): the GET /events stream of hints, chat activity and progress lines, and clearing a chat.
+- [Links, mentions and avatars](protocol/links-mentions-and-avatars.md): reply extras fetched again with POST /chat/links, the mentions directory, and pictures of the server and people.
+- [Content](protocol/content.md): how the app draws msg (buttons, HTML, image, Markdown, text), links, file markers, the 10,000-character limit and escaping foreign text.
+- [Attachments](protocol/attachments.md): POST /uploads, file markers, serving files, limits and types, video with resumable uploads, and voice mode.
+- [Components](protocol/components.md): the carousel and form components, their envelope and budgets, and the markers that come back.
+- [Dashboard component](protocol/components-dashboard.md): the in-chat dashboard component and every data block kind.
+- [Dashboard tab page](protocol/dashboard-tab-page.md): a server's own web page in the Dashboard tab; no token, App Transport Security, reload and recovery.
+- [Feed reading](protocol/feed-reading.md): feed-v1 concepts, cards, posts, list, search, changes, a thread's posts, files, refresh rules and error codes.
+- [Feed writing and visibility](protocol/feed-writing-and-visibility.md): creating threads, posting, server turns, marks, people, titles, deletion, preferences, audience and visibility.
+- [Direct messages](protocol/direct-messages.md): one-to-one conversations between people of a server (direct-v1, direct-clear-v1) and their privacy rules.
+- [Calls](protocol/calls.md): voice calls from the app on one route, /chat/duplex: offer, start, exchange, stop, audio format and limits.
+- [Security for servers](protocol/security-for-servers.md): hashed credentials, the 401 rule, identical 404s, rate limits, origin is never consent, escaping, file ownership, caching, EXIF.
+- [First-party features](protocol/first-party-features.md): what only the iPhone app and the Mac Server do together (encrypted connection, push, incoming calls, people-only connections, conversation groups, first-party feed fields), described without wire formats, and the names to leave out.
+
+## iPhone app
+
+- [PocketHook for iPhone](ios/README.md): what the app is, what it needs from a server, and a map of the iPhone pages.
+- [Servers and settings](ios/servers-and-settings.md): adding servers by QR or by hand, switching, managing, and every setting.
+- [Chat and attachments](ios/chat-and-attachments.md): the Chat tab, the composer, message states, attachments and what replies can show.
+- [Pro and tabs](ios/pro-and-tabs.md): the six tabs, which need PocketHook Pro (Phone, Feed, Dashboard, Links), and that the rest is free.
+- [Feed, people and calls](ios/feed-people-and-calls.md): the Feed, messages between people, blocking, and voice calls from the Phone tab, Siri or CarPlay.
+- [Dashboard and Links](ios/dashboard-and-links.md): the Dashboard tab with one page per server, and the Links tab.
+- [Notifications, Siri and Shortcuts](ios/notifications-siri-and-shortcuts.md): background checks, native push with the Mac Server, questions in notifications, Siri and Shortcuts.
+- [Watch, iCloud and appearance](ios/watch-icloud-and-appearance.md): the Apple Watch app, iCloud sync, chat appearance, languages, iPad, Mac and the foldable iPhone.
+- [Privacy and permissions](ios/privacy-and-permissions.md): no account, no tracking, what the app stores and sends, the permissions it asks for, and the published privacy policy.
+- [Troubleshooting](ios/troubleshooting.md): messages the app shows, what they mean, what to try, and how to report a problem safely.
+
+## Mac Server
+
+- [PocketHook Mac Server](mac-server/README.md): what the Mac Server is, its terms, requirements, the menu-bar icon and settings window, and a map of its pages.
+- [Install and updates](mac-server/install-and-updates.md): requirements, signed and notarized downloads from the GitHub releases page, installing, and built-in updates.
+- [Setup and pairing](mac-server/setup-and-pairing.md): the two guided flows, linking iPhones by QR, revoking devices and the encryption fingerprint.
+- [Networking and remote access](mac-server/networking-and-remote-access.md): ports, Tailscale and other routes that give the iPhone an HTTPS address, route protection, live updates and push.
+- [People, assistants and profiles](mac-server/people-assistants-and-profiles.md): people, the assistants the owner creates, profiles, data that may leave the Mac, memory, documents an assistant learns, bringing memories from another assistant and asking another assistant.
+- [Model connections](mac-server/model-connections.md): provider accounts and model servers, the light turn of Apple's on-device model, embeddings, and decision models.
+- [Tools, commands, skills and MCP](mac-server/tools-commands-skills-and-mcp.md): skills, MCP tools, functions, commands, Apple apps, window control, screen captures, images and video, at server and assistant level.
+- [Tasks, routines and the web](mac-server/tasks-routines-and-web.md): tasks and reminders, tasks that post each new item, work limits and the work plan, web search, reading feeds and long pages, the internal browser, credentials, web protection, and routines.
+- [Feed subscriptions](mac-server/feed-subscriptions.md): following an RSS or Atom feed without a model, where each item goes, how it looks, notifications, the latest items on request, summaries and limits.
+- [Voice, mail and threads](mac-server/voice-mail-and-threads.md): voice on the Mac, Shortcuts and their access to memory, voices, calls and what you send during one, an assistant's mailbox, the feed and messages.
+- [Dashboards and the web settings panel](mac-server/dashboards.md): each assistant's dashboard page, changed by asking in the chat, the PocketHook window it opens in, pages changed outside PocketHook, its access and versions, and the web settings panel and its pages.
+- [Programming agents and Linux machines](mac-server/programming-agents-and-linux-machines.md): handing programming jobs to coding agents, sandboxes, snapshots, Linux machines per project and Herdr.
+- [Encryption, backups and recovery](mac-server/encryption-backups-and-recovery.md): data protection (what is encrypted and what stays readable, its states, turning it on and off, Finish), the optional encrypted volume, encrypted backups and restoring.
+- [Maintenance, usage and costs](mac-server/maintenance-usage-and-costs.md): keeping it running, safe mode, diagnostics, change history, usage limits, prices, telemetry and benchmarks.
+- [Managing by chat](mac-server/managing-by-chat.md): changing settings by asking an assistant in the chat or a call, with a confirmation card.
+- [Protocol support](mac-server/protocol-support.md): which capabilities the Mac Server advertises always or by setting, and where its defaults differ from the SDK.
+- [Troubleshooting](mac-server/troubleshooting.md): checking the Mac, connection, pairing, models and actions in order, launch messages, data protection states, notices to review, and common fixes.
+
+## SDK
+
+- [PocketHook SDK](sdk/README.md): versions, install, runtimes, compatibility policy and the index of every export.
+- [Chat basics](sdk/chat-basics.md): the ten functions and five types of the chat surface (from 0.1.3, unchanged in 0.5.0), with a complete small server.
+- [Requests, content and capabilities](sdk/requests-content-and-capabilities.md): SDK 0.5.0 helpers for headers, origin, buttons, links, content, markers, capabilities, health and errors.
+- [State, stores and pairing](sdk/state-stores-and-pairing.md): SDK 0.5.0 Store and BlobStore, body limits, pairing, tokens and poll keys.
+- [Deliveries, questions and shortcuts](sdk/deliveries-questions-and-shortcuts.md): SDK 0.5.0 deliveries, the poll, kept requests, stop and status, questions and shortcut claims.
+- [Uploads, activity, links and mentions](sdk/uploads-activity-links-and-mentions.md): SDK 0.5.0 uploads and video, live notices, activity and progress, reply links, mentions, pictures and ids.
+- [Feed, direct messages and calls](sdk/feed-direct-and-calls.md): SDK 0.5.0 serveFeed, serveDirectMessages, voice mode, serveCalls and PCM16 audio.
+- [Components and examples](sdk/components-and-examples.md): SDK 0.5.0 carousel, form and dashboard builders and validators, markers that come back, and the examples in the SDK repository.
+- [Operations and known deviations](sdk/operations-and-known-deviations.md): SDK 0.5.0 in production, and where the SDK is stricter than the app.
+
+## Reference
+
+- [Glossary](reference/glossary.md): the terms these pages use, each linked to the page that owns it.
+- [Conventions and versioning](reference/conventions-and-versioning.md): versioning by capability, additive-only rule, strict exceptions, counting units, ids, dates, caching and language.
+- [Capabilities (YAML)](reference/capabilities.yaml): every capability name with its summary, routes, page and SDK support.
+- [Endpoints (YAML)](reference/endpoints.yaml): every documented route with method, path, auth, capability and page.
+- [Error codes (YAML)](reference/error-codes.yaml): every error code with status, routes and page.
+- [Limits (YAML)](reference/limits.yaml): the limits the pages state, each with its page.

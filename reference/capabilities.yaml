@@ -1,0 +1,247 @@
+# PocketHook capability names.
+#
+# A server lists the names it serves in the X-PocketHook-Capabilities header of
+# GET <server URL>/health. Every name is optional. Advertise a name only while
+# every route behind it is served.
+#
+# Source of truth: protocol/capabilities-and-health.md (capability table and
+# first-party names) and the page named in each entry. This file adds nothing
+# that the pages do not state. Paths in `page` are relative to the repository root.
+#
+# Fields:
+#   name         the capability string, compared exactly
+#   summary      what it turns on in the iPhone app
+#   routes       the routes it adds or changes (see reference/endpoints.yaml)
+#   requires     names that must also be advertised (quickstart/conformance-checklist.md)
+#   page         the page that defines it
+#   sdk          SDK support: "0.5.0" for names in the SDK's
+#                Capability or ExtraCapability tables
+#   app_checks   false when the iPhone app uses the behaviour whatever the server advertises
+#   first_party  true for names only the Mac Server serves; their wire formats are
+#                not part of the public contract and other servers must not advertise them
+
+header: X-PocketHook-Capabilities
+discovery_route: GET <server URL>/health
+defined_in: protocol/capabilities-and-health.md
+
+capabilities:
+  - name: status-v1
+    summary: The JSON answer of GET /health (ok, attention, safe_mode, uptime, last outage, notices) and the status lines in the app.
+    routes: ["GET /health"]
+    page: protocol/capabilities-and-health.md
+    sdk: 0.5.0
+
+  - name: origin-v1
+    summary: The server reads the origin field (button, option, link, shortcut, share). The app sends origin to every server, advertised or not.
+    routes: ["POST <server URL>"]
+    page: protocol/siri-shortcuts-share-and-origin.md
+    sdk: 0.5.0
+    app_checks: false
+
+  - name: intent-jobs-v1
+    summary: Requests from Siri and the Shortcuts app are kept and answered later. Also lets the person attach several files to one message.
+    routes: ["POST <server URL>", "POST /intent-jobs/status"]
+    page: protocol/siri-shortcuts-share-and-origin.md
+    sdk: 0.5.0
+
+  - name: shortcut-claims-v1
+    summary: Shortcuts with an action id run only after the server grants a claim, once ever.
+    routes: ["POST /shortcuts/claim"]
+    page: protocol/siri-shortcuts-share-and-origin.md
+    sdk: 0.5.0
+    app_checks: false
+
+  - name: result-acks-v1
+    summary: Deliveries carry ids and wait for a receipt; the tokenless polling URL counts waiting deliveries.
+    routes: ["POST /deliveries/ack", "GET <polling URL>"]
+    page: protocol/deliveries-and-durable-requests.md
+    sdk: 0.5.0
+    app_checks: false
+
+  - name: chat-requests-v1
+    summary: Chat messages travel with a request id, are kept by the server, run once, can be stopped, and are never lost or repeated.
+    routes: ["POST <server URL>", "POST /chat-requests/cancel", "POST /intent-jobs/status"]
+    page: protocol/deliveries-and-durable-requests.md
+    sdk: 0.5.0
+
+  - name: questions-v1
+    summary: Questions kept under an id and answered with buttons.
+    routes: ["GET /questions?pending=1", "POST /questions/<id>/answer"]
+    page: protocol/questions.md
+    sdk: 0.5.0
+
+  - name: questions-text-v1
+    summary: A question can be answered with free text.
+    routes: ["POST /questions/<id>/answer"]
+    requires: [questions-v1]
+    page: protocol/questions.md
+    sdk: 0.5.0
+
+  - name: questions-lookup-v1
+    summary: One question can be fetched by its id.
+    routes: ["GET /questions/<id>"]
+    page: protocol/questions.md
+    sdk: 0.5.0
+
+  - name: events-v1
+    summary: A live Server-Sent Events channel that tells the app when something is waiting. Hints only, never content.
+    routes: ["GET /events"]
+    page: protocol/live-events-and-activity.md
+    sdk: 0.5.0
+
+  - name: identity-events-v1
+    summary: A live notice (topic identity) that the server's name or picture changed.
+    routes: ["GET /events"]
+    requires: [events-v1]
+    page: protocol/live-events-and-activity.md
+    sdk: none (no SDK helper)
+
+  - name: chat-activity-v1
+    summary: The server says what it is doing for the chat (phases) and adds short progress lines.
+    routes: ["POST /chat/activity", "POST /chat/progress"]
+    requires: [chat-requests-v1]
+    page: protocol/live-events-and-activity.md
+    sdk: 0.5.0
+
+  - name: after-yes-activity-v1
+    summary: Work started by a "yes" is shown as activity until its reply is delivered.
+    routes: ["POST /chat/activity", "POST /questions/<id>/answer"]
+    requires: [chat-activity-v1, questions-v1]
+    page: protocol/live-events-and-activity.md
+    sdk: 0.5.0
+
+  - name: uploads-v1
+    summary: POST /uploads and file markers; the person can attach files, several per message.
+    routes: ["POST /uploads", "GET /uploads/<file>"]
+    page: protocol/attachments.md
+    sdk: 0.5.0
+
+  - name: multi-attachments-v1
+    summary: Upload ids, thumbnails, HEAD and ETag on served files, and the uploads limits in /health.
+    routes: ["POST /uploads", "GET /uploads/<file>?size=thumb", "HEAD /uploads/<file>", "GET /health"]
+    requires: [uploads-v1]
+    page: protocol/attachments.md
+    sdk: 0.5.0
+
+  - name: video-v1
+    summary: Videos as attachments, with resumable uploads and byte ranges.
+    routes: ["HEAD /uploads", "POST /uploads (Content-Range)", "GET /uploads/<file> (Range)", "GET /feed/files/<id> (Range)"]
+    requires: [uploads-v1]
+    page: protocol/attachments.md
+    sdk: 0.5.0
+
+  - name: chat-links-v1
+    summary: What a reply carried (threads, direct messages it read, questions, files) can be fetched again from another device.
+    routes: ["POST /chat/links"]
+    page: protocol/links-mentions-and-avatars.md
+    sdk: 0.5.0
+
+  - name: mentions-v1
+    summary: A directory of people and servers to mention; the app writes mention markers.
+    routes: ["GET /mentions"]
+    page: protocol/links-mentions-and-avatars.md
+    sdk: 0.5.0
+
+  - name: avatars-v1
+    summary: The server has a picture of its own, announced in the server object of /health.
+    routes: ["GET /health", "GET /avatars/<id>", "HEAD /avatars/<id>"]
+    page: protocol/links-mentions-and-avatars.md
+    sdk: 0.5.0
+
+  - name: people-avatars-v1
+    summary: The people of the mention directory have pictures.
+    routes: ["GET /avatars/<id>", "HEAD /avatars/<id>"]
+    page: protocol/links-mentions-and-avatars.md
+    sdk: 0.5.0
+
+  - name: relocate-v1
+    summary: A paired device can be moved to another address of the same server.
+    routes: ["POST /pairing/relocate"]
+    page: protocol/pairing-and-setup.md
+    sdk: none (no SDK helper)
+
+  - name: chat-voice-v1
+    summary: Voice mode in the chat; the app sends X-PocketHook-Voice 1 while the person has it on.
+    routes: ["GET /chat/voice", "POST <server URL>"]
+    page: protocol/attachments.md
+    sdk: 0.5.0
+
+  - name: chat-duplex-v1
+    summary: Voice calls placed from the app.
+    routes: ["GET /chat/duplex", "POST /chat/duplex"]
+    page: protocol/calls.md
+    sdk: 0.5.0
+
+  - name: feed-v1
+    summary: The feed of threads.
+    routes: ["GET /feed", "GET /feed/changes", "GET /feed/threads/<id>", "GET /feed/files/<id>", "POST /feed/threads", "POST /feed/threads/<id>/posts", "GET /feed/prefs", "PUT /feed/prefs", "GET /feed/audience", "POST /questions/<id>/ignore"]
+    page: protocol/feed-reading.md
+    sdk: 0.5.0
+
+  - name: feed-visibility-v1
+    summary: Private or open threads; the app sends visibility.
+    routes: ["POST /feed/threads", "POST /feed/threads/<id>/posts", "POST /feed/threads/<id>/visibility"]
+    requires: [feed-v1]
+    page: protocol/feed-writing-and-visibility.md
+    sdk: 0.5.0
+
+  - name: feed-visibility-v2
+    summary: Threads open to everyone on the server; the app sends everyone and public=1.
+    routes: ["POST /feed/threads", "POST /feed/threads/<id>/visibility", "GET /feed/audience", "GET /feed?readers=1&public=1"]
+    requires: [feed-v1]
+    page: protocol/feed-writing-and-visibility.md
+    sdk: 0.5.0
+
+  - name: direct-v1
+    summary: Direct messages between people of the server.
+    routes: ["GET /direct", "GET /direct/changes", "GET /direct/conversations/<id>", "GET /direct/people", "GET /direct/files/<id>", "POST /direct/conversations", "POST /direct/conversations/<id>/messages", "GET /direct/prefs", "PUT /direct/prefs", "POST /direct/blocks"]
+    page: protocol/direct-messages.md
+    sdk: 0.5.0
+
+  - name: direct-clear-v1
+    summary: A person can clear a direct conversation for themselves.
+    routes: ["POST /direct/conversations/<id>/clear"]
+    requires: [direct-v1]
+    page: protocol/direct-messages.md
+    sdk: 0.5.0
+
+# Names that only the Mac Server serves. Their wire formats are not part of
+# the public contract. What they do for the person: protocol/first-party-features.md.
+# Do not advertise them from your own server.
+first_party:
+  - name: assistant-settings-v1
+    first_party: true
+    page: protocol/first-party-features.md
+  - name: chat-closing-v1
+    first_party: true
+    page: protocol/first-party-features.md
+    note: protocol/live-events-and-activity.md describes POST /chat/closing and what the app does without the capability.
+  - name: connection-offers-v1
+    first_party: true
+    page: protocol/first-party-features.md
+  - name: conversation-groups-v1
+    first_party: true
+    page: protocol/first-party-features.md
+  - name: no-assistant-v1
+    first_party: true
+    page: protocol/first-party-features.md
+  - name: push-v1
+    first_party: true
+    page: protocol/first-party-features.md
+  - name: panel-v1
+    first_party: true
+    page: protocol/capabilities-and-health.md
+  - name: web-v1
+    first_party: true
+    page: protocol/capabilities-and-health.md
+  - name: container-v1
+    first_party: true
+    page: protocol/capabilities-and-health.md
+# The Mac Server also advertises duplex-approval-lock-v1. The iPhone app does not read that name (it reads a
+# first-party key of the call offer instead; protocol/calls.md, "Offer keys that are first-party"). Do not advertise it.
+# From beta 0.1.187 it also advertises dashboard-integrity-v1 (its dashboard pages are checked for changes made outside
+# PocketHook; mac-server/dashboards.md). The iPhone app does not read it. Do not advertise it.
+# It also advertises duplex-audio-state-v1. The iPhone app does not read it: audio state is part of the public call
+# offer (protocol/calls.md). Do not advertise it.
+# While it has its end-to-end identity it also advertises e2e-v1. The iPhone app does not read it (it checks the
+# identity pinned from the pairing QR; protocol/first-party-features.md). Do not advertise it.

@@ -1,0 +1,161 @@
+# Error codes the documentation names, with status, routes and the owning page.
+#
+# Source of truth: protocol/errors.md (envelope, status handling, codes the app acts
+# on by name) and the page named in each entry. This file adds nothing the pages do
+# not state. Paths in `pages` are relative to the repository root.
+#
+# Recommended envelope: {"error": {"code": "<CODE>", "message": "<text for the person>"}}
+# Fields a refusal carries (people, limit, reason, assistants, state, offset) go beside
+# "error", never inside it.
+#
+# shape:
+#   envelope   the recommended {"error":{"code","message"}} body
+#   top_level  {"code":"<CODE>","error":"<text>"}, accepted only on the routes listed
+#              (POST /uploads refusals and the pairing redeem 409); do not use it on new routes
+#
+# Any other code string is valid; for a code the app does not act on, it goes by the status.
+
+envelope: '{"error":{"code":"...","message":"..."}}'
+defined_in: protocol/errors.md
+
+codes:
+  # General
+  - code: BAD_REQUEST
+    status: [400]
+    routes: [any]
+    meaning: The request or its body is not valid for the route.
+    pages: [protocol/errors.md, protocol/chat-request.md]
+  - code: UNAUTHORIZED
+    status: [401]
+    routes: [any route with a bearer token]
+    meaning: The token is missing, unknown or revoked. Never use 401 for anything else.
+    pages: [protocol/errors.md, protocol/chat-request.md]
+  - code: NOT_FOUND
+    status: [404]
+    routes: [any]
+    meaning: No such object for this person. "Not yours" answers exactly like "does not exist".
+    pages: [protocol/errors.md, reference/conventions-and-versioning.md]
+  - code: METHOD_NOT_ALLOWED
+    status: [405]
+    routes: ["GET /avatars/<id>"]
+    meaning: A method other than GET or HEAD; send Allow GET, HEAD.
+    pages: [protocol/links-mentions-and-avatars.md]
+  - code: PAYLOAD_TOO_LARGE
+    status: [413]
+    routes: ["POST <server URL>"]
+    meaning: Example code for a body over the server's own limit, used in the quick-start and SDK examples.
+    pages: [quickstart/minimal-server.md, sdk/chat-basics.md, quickstart/walkthrough.md]
+  - code: TOO_LARGE
+    status: [413]
+    routes: [every Mac Server route other than uploads]
+    meaning: The Mac Server's answer, in the envelope shape, to a body over its 256 KiB listener limit. On POST /uploads the same code uses the top-level shape (below).
+    pages: [mac-server/protocol-support.md]
+  - code: LOCAL_ONLY_ROUTE
+    status: [403]
+    routes: ["POST <server URL>", "GET /health", durable chat requests, "POST /pairing/relocate", feed routes, direct-message routes, "GET /questions/<id>"]
+    meaning: The server refuses this route for this person on this connection. The app shows the message (cut to 300 characters in the chat) and never retries. On GET /questions/<id> the app sends no answer and treats the question as closed.
+    pages: [protocol/errors.md, protocol/capabilities-and-health.md, protocol/questions.md]
+  - code: ACCESS_EXPIRED
+    status: [403]
+    routes: [direct-message routes, feed routes, "POST /pairing/relocate"]
+    meaning: The person's access to this server has ended.
+    pages: [protocol/errors.md, protocol/direct-messages.md, protocol/feed-reading.md, protocol/pairing-and-setup.md]
+  - code: BUSY
+    status: [409, 429, 503]
+    routes: [feed writes, direct-message sends, "POST /questions/<id>/answer", "GET /events", "POST /chat/duplex", chat closing]
+    meaning: Try later, or something under way blocks the request. 429 and 503 carry Retry-After; the meaning of each status is on the route's page.
+    pages: [protocol/feed-reading.md, protocol/feed-writing-and-visibility.md, protocol/direct-messages.md, protocol/questions.md, protocol/live-events-and-activity.md, protocol/calls.md]
+
+  # Durable requests
+  - code: REQUEST_ID_CONFLICT
+    status: [409]
+    routes: ["POST <server URL>", feed writes, "POST /direct/conversations/<id>/messages"]
+    meaning: The request id was already used for different content.
+    pages: [protocol/deliveries-and-durable-requests.md, protocol/chat-request.md, protocol/feed-writing-and-visibility.md, protocol/direct-messages.md]
+  - code: ALREADY_FINISHED
+    status: [409]
+    routes: ["POST /chat-requests/cancel"]
+    meaning: The turn already ended; carries state (completed or failed); the reply arrives as usual.
+    pages: [protocol/deliveries-and-durable-requests.md]
+
+  # Pairing
+  - code: PAIRING_APPROVAL_REQUIRED
+    status: [409]
+    shape: top_level
+    routes: ["POST /app-pairing/redeem"]
+    meaning: Another paired device must approve this pairing first.
+    pages: [protocol/pairing-and-setup.md]
+  - code: PAIRING_LOCAL_RECOVERY
+    status: [409]
+    shape: top_level
+    routes: ["POST /app-pairing/redeem"]
+    meaning: No paired device is left to approve; a recovery QR must be made on the server itself.
+    pages: [protocol/pairing-and-setup.md]
+  - code: ALREADY_USED
+    status: [409]
+    routes: ["POST /pairing/relocate"]
+    meaning: This device confirmed the relocation code and its repeat window is over.
+    pages: [protocol/pairing-and-setup.md]
+  # The pairing redeem answers other refusals ("400", "410" for an unknown, expired or used code, "429")
+  # with the flat {"error":"<text>"} body; the app reads only the status. See protocol/pairing-and-setup.md.
+
+  # Questions
+  - code: ALREADY_ANSWERED
+    status: [409]
+    routes: ["POST /questions/<id>/answer"]
+    meaning: Someone answered it first; carries state answered.
+    pages: [protocol/questions.md]
+  - code: EXPIRED
+    status: [410]
+    routes: ["POST /questions/<id>/answer"]
+    meaning: The question's deadline passed; carries state expired.
+    pages: [protocol/questions.md]
+  - code: WITHDRAWN
+    status: [410]
+    routes: ["POST /questions/<id>/answer"]
+    meaning: The server withdrew the question; carries state cancelled.
+    pages: [protocol/questions.md]
+
+  # Uploads (top-level code shape)
+  - {code: UNSUPPORTED_TYPE, status: [415], shape: top_level, routes: ["POST /uploads"], meaning: "The type is not one the server takes.", pages: [protocol/attachments.md]}
+  - {code: EMPTY_FILE, status: [400], shape: top_level, routes: ["POST /uploads"], meaning: "The body has no bytes.", pages: [protocol/attachments.md]}
+  - {code: TOO_LARGE, status: [413], shape: top_level, routes: ["POST /uploads"], meaning: "The file is over the size limit (for a resumable upload, the first piece's total).", pages: [protocol/attachments.md]}
+  - {code: QUOTA, status: [413], shape: top_level, routes: ["POST /uploads"], meaning: "The person's storage space on the server is full, counting half-way uploads.", pages: [protocol/attachments.md]}
+  - {code: DISK_FULL, status: [507], shape: top_level, routes: ["POST /uploads"], meaning: "The server has no room. The app may try again.", pages: [protocol/attachments.md]}
+  - {code: BAD_UPLOAD_ID, status: [400], shape: top_level, routes: ["POST /uploads"], meaning: "The upload id does not match the pattern.", pages: [protocol/attachments.md]}
+  - {code: UPLOAD_ID_CONFLICT, status: [409], shape: top_level, routes: ["POST /uploads"], meaning: "The upload id was already used for other bytes, or another total or type than the first piece. Any 409 is read this way.", pages: [protocol/attachments.md]}
+  - {code: UPLOAD_OFFSET_MISMATCH, status: [409], shape: top_level, routes: ["POST /uploads (Content-Range)"], meaning: "The piece does not start where the bytes held end; include offset and Upload-Offset.", pages: [protocol/attachments.md]}
+  - {code: BAD_RANGE, status: [400], shape: top_level, routes: ["POST /uploads (Content-Range)"], meaning: "Content-Range is malformed, there is no upload id, or the body's size does not match the range.", pages: [protocol/attachments.md]}
+
+  # Feed
+  - {code: FEED_DISABLED, status: [404], routes: [every /feed route], meaning: "The Feed is off. A 404 without a code means the same, so every other feed 404 must carry its code.", pages: [protocol/feed-reading.md]}
+  - {code: POST_NOT_FOUND, status: [404], routes: ["POST /feed/threads/<id>/posts/<postId>/delete"], meaning: "The post is not in this thread; the thread still exists.", pages: [protocol/feed-reading.md, protocol/feed-writing-and-visibility.md]}
+  - {code: NOT_ALLOWED, status: [403], routes: [feed writes, "POST /direct/conversations/<conversation>/messages/<message>/delete"], meaning: "Not allowed in this thread or for this person; in direct messages, deleting the other person's message.", pages: [protocol/feed-reading.md, protocol/feed-writing-and-visibility.md, protocol/direct-messages.md]}
+  - {code: MENTIONS_MISMATCH, status: [400], routes: ["POST /feed/threads", "POST /feed/threads/<id>/posts"], meaning: "Not everyone the thread is for is mentioned by marker. Carries people and assistants.", pages: [protocol/feed-reading.md, protocol/feed-writing-and-visibility.md]}
+  - {code: MAIN_THREAD, status: [409], routes: ["GET /feed/threads/<id>"], meaning: "The id is a main thread: use the chat.", pages: [protocol/feed-reading.md]}
+  - {code: READ_ONLY, status: [409], routes: [feed writes], meaning: "The thread can only be read now (its server is no longer this server).", pages: [protocol/feed-reading.md, protocol/feed-writing-and-visibility.md]}
+  - {code: NO_ACCESS, status: [409], routes: [feed writes], meaning: "Someone cannot be in a thread with this server. Carries people.", pages: [protocol/feed-reading.md, protocol/feed-writing-and-visibility.md]}
+  - {code: TOO_MANY_PEOPLE, status: [409], routes: [feed writes], meaning: "More people than a thread may have. Carries limit.", pages: [protocol/feed-reading.md, protocol/feed-writing-and-visibility.md]}
+  - {code: LAST_PERSON, status: [409], routes: ["POST /feed/threads/<id>/leave"], meaning: "The last person cannot leave.", pages: [protocol/feed-reading.md, protocol/feed-writing-and-visibility.md]}
+  - {code: HAS_SERVER, status: [409], routes: [feed writes], meaning: "The thread already has a server.", pages: [protocol/feed-reading.md]}
+  - {code: LOCAL_ONLY_CONFLICT, status: [409], routes: [feed writes], meaning: "Someone in the thread limits which models may read it and the server has none within that limit.", pages: [protocol/feed-reading.md]}
+  - {code: WRONG_THREAD, status: [409], routes: ["POST /feed/tasks/<id>/destination"], meaning: "Optional tasks group: the thread cannot take this task.", pages: [protocol/feed-reading.md, protocol/feed-writing-and-visibility.md]}
+  - {code: NOT_ON_THIS_SERVER, status: [409], routes: ["POST /feed/threads"], meaning: "A named server is not this server. Carries assistants.", pages: [protocol/feed-reading.md, protocol/feed-writing-and-visibility.md]}
+  - {code: OPEN_NOT_ALLOWED, status: [409], routes: ["POST /feed/threads", "POST /feed/threads/<id>/visibility"], meaning: "The thread cannot be opened. Carries reason (people, personal or setting).", pages: [protocol/feed-reading.md, protocol/feed-writing-and-visibility.md]}
+  - {code: NEW_SHARED_CONVERSATION_REQUIRED, status: [409], routes: ["POST /feed/threads/<id>/visibility"], meaning: "The server already answered there while the thread was private; start a new thread.", pages: [protocol/feed-reading.md, protocol/feed-writing-and-visibility.md]}
+  - {code: READERS_CHANGED, status: [409], routes: ["POST /feed/threads"], meaning: "Someone the app did not name would now read the thread (feed-visibility-v1). Carries people.", pages: [protocol/feed-reading.md, protocol/feed-writing-and-visibility.md]}
+  - {code: THREAD_DELETED, status: [410], routes: [feed routes], meaning: "The thread was deleted for everyone.", pages: [protocol/feed-reading.md, protocol/feed-writing-and-visibility.md]}
+  - {code: CHANGES_EXPIRED, status: [410], routes: ["GET /feed/changes", "GET /direct/changes"], meaning: "The change token is too old, pruned, unknown or from the future; the app reads the first page again.", pages: [protocol/feed-reading.md, protocol/direct-messages.md]}
+
+  # Direct messages
+  - {code: DIRECT_DISABLED, status: [404], routes: [every /direct route], meaning: "Messages between people are off. A 404 without a code means the same.", pages: [protocol/direct-messages.md]}
+  - {code: CANNOT_MESSAGE, status: [403], routes: ["POST /direct/conversations", "POST /direct/conversations/<id>/messages"], meaning: "The person may not write now. Carries reason (you, blocked or unavailable).", pages: [protocol/direct-messages.md]}
+
+  # Calls
+  - {code: CALLS_UNAVAILABLE, status: [403], routes: ["POST /chat/duplex (action start)"], meaning: "This person may not call now.", pages: [protocol/calls.md]}
+  - {code: CALL_ENDED, status: [410], routes: ["POST /chat/duplex (action start)", "POST /chat/duplex (action exchange)"], meaning: "The call ended, is not this person's, or belongs to another session.", pages: [protocol/calls.md]}
+
+  # Clearing a chat (route of the first-party name chat-closing-v1)
+  - {code: MEMORY_DISABLED, status: [409], status_note: "409 on POST /chat/closing; protocol/errors.md lists it for any status", routes: ["POST /chat/closing", direct-message routes], meaning: "The server keeps no memory of closed chats (or of messages between people).", pages: [protocol/errors.md, protocol/live-events-and-activity.md]}
+  - {code: MEMORY_NOT_SAVED, status: [503], routes: ["POST /chat/closing"], meaning: "Storing failed, or the conversation changed while it was being saved.", pages: [protocol/live-events-and-activity.md]}
+  - {code: UNAVAILABLE, status: [503], routes: ["POST /chat/closing"], meaning: "The server cannot take it now.", pages: [protocol/live-events-and-activity.md]}

@@ -1,0 +1,160 @@
+# Limits the documentation states, each with the page that owns it.
+#
+# Source of truth: the page named in `page`. Only limits the pages state are listed.
+# Paths in `page` are relative to the repository root.
+#
+# who:
+#   app          enforced or used by the iPhone app 2.0
+#   server_rule  what a server must or should do
+#   sdk          default of SDK 0.5.0 unless the entry says SDK 0.1.3
+#   mac_server   value the Mac Server beta 0.1.x uses
+#
+# Units: "graphemes" are user-perceived characters (extended grapheme clusters);
+# "bytes" are UTF-8 bytes. See reference/conventions-and-versioning.md, "Counting units".
+
+limits:
+  # Transport and authentication
+  - {name: token length, value: "8 to 2,048 characters (adding, editing and pairing)", who: app, page: protocol/transport-and-auth.md}
+  - {name: request timeout setting, value: "default 60 s, range 1 to 600 s", who: app, applies_to: "chat POST, polling URL, plain health check", page: protocol/transport-and-auth.md}
+  - {name: GET /health timeout, value: "5 s", who: app, page: protocol/transport-and-auth.md}
+  - {name: POST /intent-jobs/status timeout, value: "5 s", who: app, page: protocol/transport-and-auth.md}
+  - {name: POST /deliveries/ack and POST /shortcuts/claim timeout, value: "10 s", who: app, page: protocol/transport-and-auth.md}
+  - {name: Siri or Shortcuts first send timeout (x-pockethook-wait 0), value: "10 s", who: app, page: protocol/transport-and-auth.md}
+  - {name: Siri or Shortcuts waiting timeout (x-pockethook-wait 1), value: "24 s", who: app, page: protocol/transport-and-auth.md}
+  - {name: chat message waiting on a chat-requests-v1 server, value: "40 s", who: app, page: protocol/transport-and-auth.md}
+  - {name: answer to a question timeout, value: "90 s", who: app, page: protocol/transport-and-auth.md}
+  - {name: POST /app-pairing/redeem timeout, value: "20 s", who: app, page: protocol/transport-and-auth.md}
+  - {name: POST /uploads timeout (not video), value: "60 s", who: app, page: protocol/transport-and-auth.md}
+  - {name: GET /uploads/<file> timeout, value: "30 s", who: app, page: protocol/transport-and-auth.md}
+  - {name: Share Extension timeout, value: "15 s", who: app, page: protocol/chat-request.md}
+  - {name: request body cap on ordinary routes, value: "262,144 bytes (256 KiB); larger is 413", who: mac_server, page: mac-server/protocol-support.md}
+
+  # Chat request and reply
+  - {name: chatInput length, value: "1 to 10,000 graphemes from the chat screen, Siri and Shortcuts; no limit from the Share Extension", who: app, page: protocol/chat-request.md}
+  - {name: sessionId, value: "a UUID", who: app, page: protocol/chat-request.md}
+  - {name: request id (x-pockethook-request-id), value: "1 to 128 printable ASCII characters; treat longer as absent", who: server_rule, page: protocol/chat-request.md}
+  - {name: hold a waiting chat request (x-pockethook-wait 1), value: "at most 25 s, then the reply or another 202", who: server_rule, page: protocol/chat-request.md}
+  - {name: hold a waiting Siri or Shortcuts request, value: "at most 20 s", who: server_rule, page: protocol/chat-request.md}
+  - {name: reply msg kept whole, value: "10,000 graphemes; longer is cut and ends with a notice", who: app, page: protocol/content.md}
+  - {name: sendMessage button value, value: "at most 10,000 characters", who: app, page: protocol/content.md}
+  - {name: file name in a marker written by the app, value: "80 characters", who: app, page: protocol/content.md}
+  - {name: SDK 0.1.3 parseRequest guard on chatInput, value: "10,000 UTF-16 code units", who: sdk, page: protocol/chat-request.md}
+  - {name: Shortcut name, value: "1 to 100 characters: letters, digits, spaces, - and _", who: app, page: protocol/siri-shortcuts-share-and-origin.md}
+  - {name: Shortcut input, value: "1,048,576 bytes serialised; larger is replaced by {}", who: app, page: protocol/siri-shortcuts-share-and-origin.md}
+  - {name: POST /shortcuts/claim body, value: "at most 2,048 bytes; actionId exactly 64 lowercase hex characters", who: app, page: protocol/siri-shortcuts-share-and-origin.md}
+  - {name: origins remembered for retries, value: "30 days, at most 500 entries", who: app, page: protocol/siri-shortcuts-share-and-origin.md}
+
+  # Health and status
+  - {name: GET /health JSON body, value: "65,536 bytes; larger is ignored whole", who: app, page: protocol/capabilities-and-health.md}
+  - {name: capabilities kept, value: "15 minutes after success; retry not before 60 s after a failure", who: app, page: protocol/capabilities-and-health.md}
+  - {name: attention items shown, value: "5", who: app, page: protocol/capabilities-and-health.md}
+  - {name: attention text, value: "300 characters", who: app, page: protocol/capabilities-and-health.md}
+  - {name: attention kind, value: "64 characters", who: app, page: protocol/capabilities-and-health.md}
+  - {name: outage line shown, value: "outage ended less than 24 hours ago", who: app, page: protocol/capabilities-and-health.md}
+  - {name: LOCAL_ONLY_ROUTE message shown, value: "300 characters", who: app, page: protocol/errors.md}
+
+  # Pairing
+  - {name: pairing code, value: "exactly 43 characters of A-Z a-z 0-9 - _", who: app, page: protocol/pairing-and-setup.md}
+  - {name: pairing QR text, value: "at most 4,096 bytes of UTF-8", who: app, page: protocol/pairing-and-setup.md}
+  - {name: pairing redeem answer, value: "at most 16,384 bytes", who: app, page: protocol/pairing-and-setup.md}
+  - {name: paired server name, value: "1 to 80 characters", who: app, page: protocol/pairing-and-setup.md}
+  - {name: fetchMessage, value: "1 to 10,000 characters", who: app, page: protocol/pairing-and-setup.md}
+  - {name: relocation code lifetime, value: "10 minutes", who: server_rule, page: protocol/pairing-and-setup.md}
+  - {name: confirmed move waits for the device, value: "up to 7 days", who: server_rule, page: protocol/pairing-and-setup.md}
+  - {name: pairing QR lifetime, value: "10 minutes unless ttlMs (at most 30 days)", who: sdk, page: mac-server/protocol-support.md}
+  - {name: pairing QR lifetime, value: "5 minutes; 24 hours when chosen", who: mac_server, page: mac-server/protocol-support.md}
+
+  # Deliveries and durable requests
+  - {name: POST /deliveries/ack ids, value: "1 to 100 ids, each at most 128 characters; body at most 16,384 bytes", who: server_rule, page: protocol/deliveries-and-durable-requests.md}
+  - {name: POST /chat-requests/cancel body, value: "requestId 1 to 128 characters; body at most 4,096 bytes", who: server_rule, page: protocol/deliveries-and-durable-requests.md}
+  - {name: POST /intent-jobs/status ids, value: "at most 50 ids, each 1 to 128 characters; body at most 16,384 bytes", who: app, page: protocol/deliveries-and-durable-requests.md}
+  - {name: delivery notification name, value: "at most 120 characters", who: server_rule, page: protocol/deliveries-and-durable-requests.md}
+
+  # Questions
+  - {name: question id, value: "q + 26 characters of a-z2-7", who: app, page: protocol/questions.md}
+  - {name: choice options, value: "o1 to o6, at most 6", who: app, page: protocol/questions.md}
+  - {name: options in a notification, value: "3", who: app, page: protocol/questions.md}
+  - {name: text answer, value: "1 to 10,000 characters", who: app, page: protocol/questions.md}
+  - {name: question summary, value: "200 characters", who: sdk, page: protocol/questions.md}
+
+  # Live events and activity
+  - {name: time to ready on GET /events, value: "8 s", who: app, page: protocol/live-events-and-activity.md}
+  - {name: one event-stream line or event, value: "16,384 bytes", who: app, page: protocol/live-events-and-activity.md}
+  - {name: event-stream silence, value: "45 s", who: app, page: protocol/live-events-and-activity.md}
+  - {name: bytes per event stream, value: "4,194,304 bytes (4 MiB)", who: app, page: protocol/live-events-and-activity.md}
+  - {name: age of one event stream, value: "1 hour", who: app, page: protocol/live-events-and-activity.md}
+  - {name: Retry-After on GET /events, value: "read as seconds, clamped to 1 to 300; 30 when absent", who: app, page: protocol/errors.md}
+  - {name: event streams, value: "4 per owner (429), 16 per process (503), Retry-After 30", who: sdk, page: protocol/live-events-and-activity.md}
+  - {name: SDK stream self-end, value: "after 3,500,000 bytes or 55 minutes", who: sdk, page: protocol/live-events-and-activity.md}
+  - {name: POST /chat/activity and /chat/progress timeout, value: "10 s", who: app, page: protocol/live-events-and-activity.md}
+  - {name: POST /chat/closing wait, value: "150 s; answer at most 4,096 bytes", who: app, page: protocol/live-events-and-activity.md}
+
+  # Content and components
+  - {name: carousel, value: "1 to 100 cards; component JSON at most 256,000 bytes; before and after 20,000 characters", who: app, page: protocol/components.md}
+  - {name: form, value: "1 to 8 pages, 1 to 6 fields per page, at most 24 fields; component JSON at most 8,500 bytes; before and after 10,000 characters", who: app, page: protocol/components.md}
+  - {name: dashboard component, value: "12,000 bytes as compact JSON; before and after 10,000 characters", who: app, page: protocol/components-dashboard.md}
+  - {name: whole-message budget, value: "612,000 bytes with a carousel; 80,000 bytes with a form or a dashboard", who: app, page: protocol/components.md}
+  - {name: component link, value: "https, at most 2,048 bytes", who: app, page: protocol/components.md}
+
+  # Attachments
+  - {name: files per message without uploads-v1 or intent-jobs-v1, value: "1", who: app, page: protocol/attachments.md}
+  - {name: files and images per message with uploads-v1 or intent-jobs-v1, value: "10 files, 4 images, 25 MiB per file, unless the uploads object says otherwise", who: app, page: protocol/attachments.md}
+  - {name: ceiling whatever the server says, value: "50 files per message, 2 GiB per file, 100 types", who: app, page: protocol/attachments.md}
+  - {name: photo re-encoding, value: "JPEG, 2048 px on the longer side, quality 0.8", who: app, page: protocol/attachments.md}
+  - {name: video size without maxVideoBytes, value: "524,288,000 bytes (500 MiB)", who: app, page: protocol/attachments.md}
+  - {name: resumable upload tries, value: "4", who: app, page: protocol/attachments.md}
+  - {name: uploadLimits defaults, value: "maxFiles 10, maxImagesPerTurn 4, maxBytes 26,214,400, retentionDays 30", who: sdk, page: protocol/attachments.md}
+  - {name: half-way uploads kept, value: "one day after the last piece; idle 10 minutes may yield room", who: sdk, page: protocol/attachments.md}
+  - {name: upload values, value: "25 MiB per file, 500 MiB per video by default, 10 files per message, 4 images per turn, 30 days", who: mac_server, page: protocol/attachments.md}
+
+  # Links, mentions and pictures
+  - {name: POST /chat/links body, value: "1 to 100 ids; at most 16,384 bytes", who: app, page: protocol/links-mentions-and-avatars.md}
+  - {name: mentions q, value: "first 64 characters", who: server_rule, page: protocol/links-mentions-and-avatars.md}
+  - {name: mentions version, value: "at most 64 characters", who: app, page: protocol/links-mentions-and-avatars.md}
+  - {name: limits.searchResults, value: "1 to 20, default 8", who: server_rule, page: protocol/links-mentions-and-avatars.md}
+  - {name: mention names and hints, value: "200 characters", who: app, page: protocol/links-mentions-and-avatars.md}
+  - {name: mention marker name, value: "1 to 80 code points", who: app, page: reference/conventions-and-versioning.md}
+  - {name: directory refresh, value: "at most once every 30 seconds", who: app, page: protocol/links-mentions-and-avatars.md}
+  - {name: picture url, value: "a path on the server, at most 512 characters of visible ASCII", who: app, page: protocol/links-mentions-and-avatars.md}
+  - {name: picture size, value: "at most 2,000,000 bytes", who: app, page: protocol/links-mentions-and-avatars.md}
+
+  # Feed
+  - {name: thread title, value: "1 to 80 characters, one line", who: app, page: protocol/feed-writing-and-visibility.md}
+  - {name: post and message preview, value: "280 characters", who: server_rule, page: protocol/feed-reading.md}
+  - {name: feed search q, value: "1 to 100 characters", who: app, page: protocol/feed-reading.md}
+  - {name: search snippet, value: "at most 160 characters (the app shows at most 200)", who: server_rule, page: protocol/feed-reading.md}
+  - {name: threads per changes answer, value: "100", who: server_rule, page: protocol/feed-reading.md}
+  - {name: cursor and change token, value: "1 to 200 printable ASCII characters", who: app, page: reference/conventions-and-versioning.md}
+  - {name: attachments per post, value: "10", who: app, page: protocol/feed-reading.md}
+  - {name: feed thumbnail, value: "JPEG, at most 600 px on the longer side", who: server_rule, page: protocol/feed-reading.md}
+  - {name: people per add or remove, value: "1 to 20 ids", who: server_rule, page: protocol/feed-writing-and-visibility.md}
+  - {name: open turns per thread, value: "5; one more is 429 BUSY", who: server_rule, page: protocol/feed-writing-and-visibility.md}
+  - {name: turn timeout, value: "1 hour (3,600,000 ms)", who: sdk, page: protocol/feed-writing-and-visibility.md}
+  - {name: request records kept, value: "7 days", who: sdk, page: protocol/feed-writing-and-visibility.md}
+  - {name: deleted thread answers 410, value: "30 days", who: sdk, page: protocol/feed-writing-and-visibility.md}
+  - {name: post outbox retries, value: "after 5 s, 30 s and 120 s; Retry after 30 minutes", who: app, page: protocol/feed-writing-and-visibility.md}
+  - {name: wait for a feed reply in front, value: "up to 15 minutes, at least 2 s apart", who: app, page: protocol/feed-writing-and-visibility.md}
+  - {name: timed feed poll with a live stream, value: "at most every 120 s", who: app, page: protocol/feed-reading.md}
+
+  # Direct messages
+  - {name: direct message text, value: "1 to 10,000 graphemes", who: app, page: protocol/direct-messages.md}
+  - {name: send body, value: "160,000 bytes; other writing routes 4,096 bytes", who: server_rule, page: protocol/direct-messages.md}
+  - {name: conversations per changes answer, value: "100; the app asks up to 10 times in a row", who: server_rule, page: protocol/direct-messages.md}
+  - {name: changes kept, value: "7 days", who: server_rule, page: protocol/direct-messages.md}
+  - {name: send answer wait, value: "20 s", who: app, page: protocol/direct-messages.md}
+  - {name: unsent message kept, value: "30 minutes, retried after 5, 30 and 120 s", who: app, page: protocol/direct-messages.md}
+  - {name: change token, value: "1 to 200 characters", who: app, page: protocol/direct-messages.md}
+
+  # Calls
+  - {name: call offer, value: "200,000 bytes; 100 threads; title 1 to 200 characters", who: app, page: protocol/calls.md}
+  - {name: call request body, value: "132,096 bytes", who: app, page: protocol/calls.md}
+  - {name: call audio, value: "24,000 Hz mono 16-bit little-endian; 48,000 bytes per packet (1 s); 192,000 bytes per event (4 s)", who: app, page: protocol/calls.md}
+  - {name: call events page, value: "128 events, 2,000,000 bytes", who: app, page: protocol/calls.md}
+  - {name: call reply payload, value: "800,000 bytes", who: app, page: protocol/calls.md}
+  - {name: call transcript text, value: "1 to 10,000 characters", who: app, page: protocol/calls.md}
+  - {name: turns per call, value: "512", who: app, page: protocol/calls.md}
+  - {name: maximumMinutes, value: "1 to 60 (SDK default 30)", who: app, page: protocol/calls.md}
+  - {name: open calls, value: "1 per person, 8 per process", who: sdk, page: protocol/calls.md}
+
+  # Dashboard tab
+  - {name: other servers' pages kept loaded, value: "2", who: app, page: protocol/dashboard-tab-page.md}

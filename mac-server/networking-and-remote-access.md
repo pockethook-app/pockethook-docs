@@ -21,7 +21,9 @@ The Mac Server serves plain HTTP on a loopback port, on both 127.0.0.1 and [::1]
 | Tailscale HTTPS port for webs | HTTPS + 1 (20444) | follows |
 | Funnel port / Funnel port for webs | 8443 / 10000 | fixed in this version |
 
-Public routes reach only the public listeners. After changing a port, apply the route again and update paired devices if needed.
+Public routes reach only the public listeners. A new «Loopback port» applies when you press Return or «Start»: the server starts again on it, and this server's Tailscale private route (and Funnel, if it is on) moves with it, so paired iPhones keep reaching the Mac; a port that cannot be used is refused with the reason. After changing the HTTPS port, update paired devices if needed.
+
+If the port is taken, Network › Server says «Port … is already used by another copy of PocketHook (or another program).» Close that copy or program, or choose another «Loopback port» and press «Start».
 
 ## Private address with Tailscale Serve
 

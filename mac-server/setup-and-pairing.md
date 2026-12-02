@@ -30,11 +30,11 @@ Two guided flows live under **Home › Guided setup**: «Set up your Mac» (once
 | 4 | Connection | Connect Tailscale on the Mac and the iPhone. See [networking-and-remote-access.md](networking-and-remote-access.md). |
 | 5 | Security | Encryption and backups (below). |
 | 6 | Running | «Start at login» and «Keep the Mac awake» (below). |
-| 7 | Ready | Summary with «Change» per item and «Still to do: …»; «Create your assistant» finishes. |
+| 7 | Ready | Summary with «Change» per item and «Still to do: …»; «Create your assistant» finishes. Encryption shows «Active» once the data is protected; the encrypted volume is listed as still to do only when FileVault is on. |
 
 **Security.** «Encrypt PocketHook's data» (on by default) turns on data protection, with or without FileVault: «Encrypt and continue» asks you to type the backups' recovery key back, then PocketHook restarts and the server is protected. With FileVault, the step opens again after that restart for the encrypted volume, which has its own recovery code; without FileVault the step says «The encrypted volume needs FileVault; the rest of the protection is put in place.» and offers «Open FileVault settings». «Choose folder…» sets a daily encrypted backup folder and shows the backups' own recovery key once. Details: [encryption-backups-and-recovery.md](encryption-backups-and-recovery.md).
 
-**Running.** «Start at login» opens PocketHook at login and reopens it if it quits unexpectedly. «Keep the Mac awake»:
+**Running.** «Start at login» opens PocketHook at login and reopens it if it quits unexpectedly. The choice applies when you finish with «Create your assistant», or with «Continue later» once you have saved this step. «Keep the Mac awake»:
 
 | Option | Effect |
 |---|---|

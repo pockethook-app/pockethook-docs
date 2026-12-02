@@ -92,6 +92,7 @@ The state is the first row of Maintenance › Backups › «Data protection» ([
 
 | Notice | What to do |
 |---|---|
+| «Port … is already used by another copy of PocketHook (or another program).» | Close the other copy or program, or choose another «Loopback port» in Network › Server and press «Start». |
 | «Another program listens on [::1]…» | PocketHook also listens on [::1] at its ports, so «localhost» reaches it. Quit the program that took it; PocketHook tries again by itself. |
 | «The device …, paired before there were people, no longer receives replies» | That device checked for replies at an old address that answered without a credential, which is gone. If you still use it, pair it again from its person's page («Link a device») and revoke the old one; if not, revoke it. |
 | «Confirm the recovery key so this Mac's key can be recovered» | Type the backups' recovery key back in Maintenance › Backups › «Recovery key…». |

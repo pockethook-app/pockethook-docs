@@ -72,7 +72,7 @@ The protocol is small at its base: the app POSTs each message to the server URL 
 - [Dashboards and the web settings panel](mac-server/dashboards.md): each assistant's dashboard page, changed by asking in the chat, the PocketHook window it opens in, pages changed outside PocketHook, its access and versions, and the web settings panel and its pages.
 - [Programming agents and Linux machines](mac-server/programming-agents-and-linux-machines.md): handing programming jobs to coding agents, sandboxes, snapshots, Linux machines per project and Herdr.
 - [Encryption, backups and recovery](mac-server/encryption-backups-and-recovery.md): data protection (what is encrypted and what stays readable, its states, turning it on and off, Finish), the optional encrypted volume, encrypted backups and restoring.
-- [Maintenance, usage and costs](mac-server/maintenance-usage-and-costs.md): keeping it running, safe mode, diagnostics, change history, usage limits, prices, telemetry and benchmarks.
+- [Maintenance, usage and costs](mac-server/maintenance-usage-and-costs.md): keeping it running, capacity (replies and calls at once), safe mode, diagnostics, change history, usage limits, prices, telemetry and benchmarks.
 - [Managing by chat](mac-server/managing-by-chat.md): changing settings by asking an assistant in the chat or a call, with a confirmation card.
 - [Protocol support](mac-server/protocol-support.md): which capabilities the Mac Server advertises always or by setting, and where its defaults differ from the SDK.
 - [Troubleshooting](mac-server/troubleshooting.md): checking the Mac, connection, pairing, models and actions in order, launch messages, data protection states, notices to review, and common fixes.

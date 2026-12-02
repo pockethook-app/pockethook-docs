@@ -18,7 +18,18 @@ Every value here returns to its default with «Reset».
 - If the Mac turns off or PocketHook closes while it protects the data or removes the protection, it carries on where it was when PocketHook opens again ([data protection](encryption-backups-and-recovery.md#if-the-power-goes-while-it-converts)).
 - When the server quits, it first lets memory writes still running finish (a few seconds at most).
 
-In the panel, Server → How it runs also has «Keep running» with «Resume all», «Tasks» («Repeat interrupted tasks»; «Shortest interval of users' tasks», the owner's), «Memory» («Browsers and containers at once»), Routes, «Notifications and calls», «Updates» and «Linux machines» (Start and Stop, the owner's). Start at login and reopening are changed on the Mac.
+### Capacity
+
+Maintenance › Keep running › Capacity sets how much the server does at the same time, for everyone together. A change applies at once, without restarting: raising a value lets in what was waiting; lowering it lets what is running finish and only holds back what starts next.
+
+| Setting | Default | Choices | What it counts |
+|---|---|---|---|
+| «Replies at once» | 4 | 1, 2, 3, 4, 5, 6, 8, 10, 12 | Chat messages, background tasks and what a voice call asks its assistant, everyone's together. Each person can use about half, background tasks at most half, and one conversation writes one reply at a time. A chat message that waits more than a minute is not started and says so. |
+| «Calls at once» | 8 | 1, 2, 3, 4, 6, 8, 10, 12, 16 | Open voice calls. Each person can have up to two, one per iPhone; a call beyond the limit does not start. |
+
+Any number of people can be paired and write; the rest wait their turn. More replies at once only help with models in the cloud: models on this Mac (Apple's, Ollama) share its chip, so each reply gets slower. Coding tasks have their own limits in Programming › Limits.
+
+In the panel, Server → How it runs also has «Keep running» with «Resume all», «Tasks» («Repeat interrupted tasks»; «Shortest interval of users' tasks», the owner's), «Capacity» («Replies at once» and «Calls at once»), «Memory» («Browsers and containers at once»), Routes, «Notifications and calls», «Updates» and «Linux machines» (Start and Stop, the owner's). Start at login and reopening are changed on the Mac.
 
 | «Keep the Mac awake» | Behaviour |
 |---|---|

@@ -175,7 +175,7 @@ New pairing QR codes include the server's identity («Server fingerprint»). A c
 4. Enter the code and choose «Verify recovery and activate».
 5. At «Encrypted profile active», pair each iPhone again with a new QR code.
 
-Before activation, «Cancel preparation and keep the original» goes back; a resumed preparation asks for the saved code or offers a new one. External folders and earlier backups are not changed.
+Without FileVault, «Prepare encryption…» says «Enable FileVault and encrypt the Mac user’s home volume before activation, then retry.» and changes nothing; the server keeps running. Before activation, «Cancel preparation and keep the original» goes back and the server starts again as it was; a resumed preparation asks for the saved code or offers a new one. External folders and earlier backups are not changed.
 
 ## Recovery code
 

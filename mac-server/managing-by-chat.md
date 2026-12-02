@@ -87,6 +87,7 @@ Asking "what can this assistant use?" gives one line per capability: its state, 
 - **Tasks.** Asking to run an existing task now starts it without a Yes; if the turn read outside content and your own words did not ask for it, it asks first. See [Tasks, routines and web](tasks-routines-and-web.md).
 - **Feed subscriptions.** Creating, changing and removing one wait for your Yes; pausing, resuming, reading now and sending the latest do not. See [Feed subscriptions](feed-subscriptions.md).
 - **Assistants asking each other.** «let *name* ask *other*» changes «Other assistants that can ask it» after your Yes; bringing your memories from another assistant asks Yes first, every time. See [People, assistants and profiles](people-assistants-and-profiles.md#bringing-what-another-assistant-knows).
+- **Capacity.** An administrator can ask to change «Replies at once» or «Calls at once»; a number that is not one of the choices is not saved, and the assistant offers the choices instead. See [Capacity](maintenance-usage-and-costs.md#capacity).
 - **Other settings by name.** «Show the work plan», the two documents options («Use documents in replies», «Passages in replies automatically») and «Largest file saved from the web» can be changed by asking, like any setting.
 
 ## In a call

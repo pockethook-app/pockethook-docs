@@ -20,7 +20,7 @@ In This Mac › «Talk and shortcuts», assign an assistant you belong to (its o
 | «Siri and Shortcuts can ask» | On | Lets Siri and Shortcuts message the assigned assistant. |
 | «Shortcuts can use my memory and messages» | On | Any program can run a shortcut you made, with words of its own, and the reply uses your memory and messages as in the chat. Off: what Siri and Shortcuts ask starts in a conversation of its own, erased after the reply, without your memory, documents, messages, files, threads, mail, tasks, files on this Mac or MCP services; calendar, reminders, contacts, the screen, app control, commands, shortcuts, the web and the guide stay. |
 
-Shortcut voice is a conversation of its own and never goes into a chat or thread. Siri and the Mac's chat window continue your latest chat with the assigned assistant; all act as the Mac owner. Siri needs the Mac unlocked; the phrase is «Ask PocketHook Mac Server». To answer Yes or No, say the phrase, then «yes» or «no». A message a shortcut fills in beforehand never answers a question. With «Shortcuts can use my memory and messages» off, a question such a reply ends with keeps waiting: answer it in the PocketHook app on your iPhone (its questions, its notification or the Watch). Voice on the Mac and calls are not Shortcuts and keep everything.
+Shortcut voice is a conversation of its own and never goes into a chat or thread. Only what a reply has to show (an image it made for you, a file, a link, a table) is left in your latest chat with that assistant, marked as coming from the Mac's voice, and the voice says it is there. Siri and the Mac's chat window continue your latest chat with the assigned assistant; all act as the Mac owner. Siri needs the Mac unlocked; the phrase is «Ask PocketHook Mac Server». To answer Yes or No, say the phrase, then «yes» or «no». A message a shortcut fills in beforehand never answers a question. With «Shortcuts can use my memory and messages» off, a question such a reply ends with keeps waiting: answer it in the PocketHook app on your iPhone (its questions, its notification or the Watch). Voice on the Mac and calls are not Shortcuts and keep everything.
 
 ## iPhone shortcuts
 
@@ -43,7 +43,7 @@ Each assistant has one voice, set on Assistants › the assistant › Voice.
 | Voice | Apple: system voice, best installed, a specific voice, or a shortcut. ElevenLabs: your key's voices, or «Other…» to paste a voice ID. |
 | Language | «Automatic», or any language the service offers |
 
-For ElevenLabs, save an API key with text-to-speech permission in Connections › ElevenLabs (stored in the Keychain), choose a voice and speech model, and use «Test voice». It sends reply text to ElevenLabs and uses your credits; failures are shown, not retried. More Apple voices download in System Settings › Accessibility › Spoken Content; «Show all voices» adds voices made for other languages.
+For ElevenLabs, save an API key with text-to-speech permission in Connections › ElevenLabs (stored in the Keychain), choose a voice and speech model, and use «Test voice». It sends reply text to ElevenLabs and uses your credits; a failed request is shown and not sent again. When ElevenLabs fails or has no key, an Apple voice on this Mac says the reply, with a short note. More Apple voices download in System Settings › Accessibility › Spoken Content; «Show all voices» adds voices made for other languages.
 
 Advanced options hold «Voice of the replies» («Speech model of the replies», «Expressive delivery», «Show all voices») and «Call details». The voice does not change Siri's.
 
@@ -76,6 +76,11 @@ Calls keep memory, tools and permissions; Yes or No questions are approved by sa
 - From a call or the chat, the assistant can open anything the person sent in the last 30 days when they refer to it. Only the person's own words are their request; nothing in a file answers a question.
 - The assistant's work plan is said only when you ask, summarized ([Work limits and Continue](tasks-routines-and-web.md#work-limits-and-continue)).
 
+**What a call can do.** The same as the chat, with the same permissions and questions. On a call the assistant can also open a new thread in your feed, list and read your threads with it (also what its tasks and mail rules posted), and find the links it sent you. Open threads between people and public threads come in only when you ask, and it only reads them.
+
+- What has to be seen (an image, a file, a form, a card, a link) goes to the call's chat or thread; in a call kept only as a summarized memory, to your main chat with the assistant, and the call says so once. A link left there reaches the iPhone's Links tab, and an iPhone shortcut you asked for runs when that message reaches the iPhone.
+- On a call to a thread, ask for something in your chat («send it to my chat») and the assistant leaves that message in your main chat with it; the call says so once.
+
 ## The assistant's mailbox
 
 An optional address for the assistant, never yours, in Assistants › the assistant › Mail with «Its own mailbox» (off for a new assistant; «Not set up» until saved). Choose a provider (iCloud Mail, Gmail, Fastmail or «Other (IMAP and SMTP)»), the address, the display name and an app password; for the first three, «Create app password…» opens the provider's page for it, and with «Other» you enter the servers yourself. Then «Save and test». Never paste a mailbox password into a chat. In the panel, Assistant → Mail → «Mailbox» changes only «Name shown to recipients» and «Receive instantly (IDLE)» of a mailbox already set up (an administrator's); setting a mailbox up, its servers and its password stay on the Mac.
@@ -84,7 +89,7 @@ An optional address for the assistant, never yours, in Assistants › the assist
 |---|---|---|
 | «Receive mail» | On | Off: nothing fetched. |
 | «Send mail» | On | Off: answers go only to the chat. |
-| «At most 30 mails a day» | 30 | 1 to 100. |
+| «At most 30 mails a day» | 30 | 1 to 100. Once reached, the assistant says it starts again tomorrow and offers to send the mail then, or gives you the text. |
 | «Ask before sending» | Mail outside the assistant | Or every mail. |
 | «Say that an AI assistant wrote it» | On | Every mail it sends (replies and feed subscriptions too) ends with a line saying an AI assistant wrote it and for whom, and carries the header `AI-Disclosure: mode=ai-originated`. Off: neither. Also in the panel. |
 | «Receive instantly (IDLE)» | On | Otherwise checked every two minutes. |
@@ -93,9 +98,9 @@ An optional address for the assistant, never yours, in Assistants › the assist
 
 **Orders by mail.** A person's mail is an order only when the provider verifies it (DMARC, or aligned DKIM without a DMARC policy). Addresses are set in Users › the person › Mail, or in the panel's Server → People and profiles → the person → «Mail». Per person: «Their mail is an order» (on) and «Answer their mail» («By mail», «In the chat» or «Both»). Answers also appear in the person's chat. A request older than the margin in Maintenance › Keep running › Tasks (2 hours) asks «Shall I do it now?»; unanswered in 24 hours, it is not done.
 
-**Rules** match senders, domains, subject words and «Only with attachments», and say what to do and whom to tell. The first match runs, only on mail the assistant may read. Actions outside the chat ask the author (valid 24 hours) unless Access › «Mail rules that act without asking» is on (off). Sending is Manual or Automatic under «Sending and replying». «Try with the latest matching mail» tests a rule. «Publish to»: «Chat», «Its thread», «A new thread each time», «A thread shared with the people it tells», or «An existing thread». Each rule runs at most 10 times a day (1 to 50); the assistant at most 30 rule runs a day (1 to 200).
+**Rules** match senders, domains, subject words and «Only with attachments», and say what to do and whom to tell. The first match runs, only on mail the assistant may read. Actions outside the chat ask the author (valid 24 hours) unless Access › «Mail rules that act without asking» is on (off). Sending is Manual or Automatic under «Sending and replying». «Try with the latest matching mail» tests a rule. «Publish to»: «Chat», «Its thread», «A new thread each time», «A thread shared with the people it tells», or «An existing thread». Each rule runs at most 10 times a day (1 to 50); the assistant at most 30 rule runs a day (1 to 200). A rule never proposes changing settings, editing or running a task, following a feed or publishing items: it says you can ask for that in your chat.
 
-**Organising.** «Organize the mailbox» lets it mark, flag, archive and move up to 200 messages a day (10 to 1,000). «Also mail from anyone else, without reading it» (on), «Archive mail once handled» (on), «Mark as read what it reads» (on). Trash always asks; nothing is deleted for good. «Remove from PocketHook» removes only the server's copy.
+**Organising.** «Organize the mailbox» lets it mark, flag, archive and move up to 200 messages a day (10 to 1,000). «Also mail from anyone else, without reading it» (on), «Archive mail once handled» (on), «Mark as read what it reads» (on). Trash always asks; nothing is deleted for good. «Remove from PocketHook» removes only the server's copy. Mail you archive, move or delete in another mail app leaves the inbox the assistant reads the next time it looks at the mailbox (Activity says how many); asking it to archive such a mail before then counts as done, not as an error.
 
 **Protection.** «Review each mail before reading it» (off) runs «Fixed checks», an optional «Decision model (optional)» and «Second opinion (optional)» (Ollama, LM Studio or llama.cpp). Models only classify.
 
@@ -131,6 +136,10 @@ Protocol: [Feed: reading](../protocol/feed-reading.md), [Feed: writing and visib
 | «Coordination between threads» | On | «Parts of a message passed on» 3 (1, 2, 3 or 5); «Steps for each person in a day» 20 (5, 10, 20 or 50). |
 
 In a shared thread the assistant answers only posts that mention it, as whoever asked. One reply runs at a time, with up to five posts waiting. Only the people in a thread see it. Tasks, [feed subscriptions](feed-subscriptions.md) and mail rules can post to threads; see [Tasks, routines and web](tasks-routines-and-web.md).
+
+An assistant also opens a private thread itself when asked («open a thread with this week's plan»), in the chat, in a thread or on a call: it writes the first post and answers what you write there. If it cannot (the feed is off, or you have not opened the feed in 30 days), it says which and gives the content in the chat.
+
+The other way round, ask it in a thread to send something to your chat («send it to my chat») and it leaves that message in your own chat with it, after a line that says which thread it comes from; nothing is added to the thread, and in a thread with other people it reaches only the chat of whoever asked. A task that reports in a thread can do the same when its instructions ask for it. iPhone shortcuts do not run from a thread: ask for them in your chat with the assistant.
 
 Passing part of a message to another thread («Take requests passed from other threads», per assistant; in the panel, Assistant → «Who can ask it») starts a reply there, as you. A thread with several of your assistants lets them consult each other there, in front of you. Asking another of your assistants from your chat is neither: the answer comes back to that chat and nothing is posted ([Asking another of your assistants](people-assistants-and-profiles.md#asking-another-of-your-assistants)).
 

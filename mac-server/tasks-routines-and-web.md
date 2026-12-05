@@ -16,6 +16,10 @@ An assistant can work on a schedule, in the background and on the web. None of t
 
 Create both by asking in the chat; review, pause or remove them in **Assistants → the assistant → Tasks** (also the panel's Assistant › «Tasks»). Pausing or deleting a task stops its current run; what it already did is not undone. To follow an RSS or Atom feed, a [feed subscription](feed-subscriptions.md) is simpler and costs nothing when nothing is new.
 
+Background work starts only when you ask for it («do it in the background», «create a task to…», «let me know when you're done»), when the assistant says it will, or when the work takes longer than «Becomes a task after» ([Work limits](#work-limits-and-continue)). Talking about a task never starts one.
+
+**Fixing a task.** Ask in the chat («the Weekly summary task brings nothing, fix it»): the assistant reads the task whole (its instructions, where its results go, its last result and runs) and changes its instructions in place, without creating another. The next run uses them; a run under way keeps the ones it started with. If it read outside content in that turn, it shows you the new instructions and asks first. A task that runs a shortcut, a command or a coding agent has no instructions to change.
+
 ### Schedules
 
 | Kind | Form | Example |
@@ -29,6 +33,7 @@ Weekday names work in English (`MON`), Spanish (`LUN`) and German (`MO`). If bot
 ### The task menu
 
 - Stop a run; run it now, or again after a failure.
+- **«Edit instructions…»** changes a model task's instructions in place, as asking in the chat does.
 - **Notify**: «Always», «If it fails» (first failure of a streak, and once when it works again), «If it changes» (scheduled shortcuts and commands) or «Never».
 - With the feed on, **«Post results to»**: the chat, the task's thread, or a new thread each time (one thread per run, not per item).
 
@@ -50,11 +55,11 @@ A task can publish what it finds one by one: ask, for example, «read this page 
 - Reminders arrive on time even while a long task runs. One assistant's model tasks wait for each other; different assistants' do not.
 - A model task asked for by anyone but the Mac's owner repeats at most every 15 minutes; change it in **Maintenance › Keep running › Tasks › «Shortest interval of users' tasks»**.
 - A failed one-off model task is retried up to twice, only if it changed nothing.
-- A background task cannot schedule tasks or change settings. The chat does those steps itself before it hands work to the background; a task asked to do them answers «Ask me in the chat».
+- A background task cannot schedule tasks, follow feeds or change settings. The chat does those steps itself before it hands work to the background; a task that meets one does the rest, and its report ends with what is left for the chat and a «Do it in the chat» button.
 
 ### Permissions in the background
 
-With **«Background work, as in the chat»** on (Assistants → the assistant → Access → Confirmations; on by default), a task does without asking what the chat would. Steps the chat asks about become a Yes/No question in the task's chat; the task waits a few minutes, then a no or no answer skips the step. A yes within a day does it as a new run. With the setting off, those steps are refused.
+With **«Background work, as in the chat»** on (Assistants → the assistant → Access → Confirmations; on by default), a task does without asking what the chat would. Steps the chat asks about become a Yes/No question in the task's chat; the task waits a few minutes, then a no or no answer skips the step. A yes within a day does it as a new run. With the setting off, those steps are refused. Server shortcuts and routine sign-ins that ask first are asked in the chat too.
 
 ### Missed and interrupted tasks
 
@@ -73,7 +78,11 @@ A model task cut by a restart, by sleep or by quitting PocketHook is not repeate
 
 ## Work limits and Continue
 
-The assistant works through a checklist until the request is done, checks its results (an unchecked change is marked «Not checked»), stops if it repeats itself, and ends with a question when it needs you. When a request is expected to run longer than **«Becomes a task after»**, it continues as a background task and tells you; progress shows in Activity. Coding-agent work is always a task; see [Programming agents and Linux machines](programming-agents-and-linux-machines.md).
+The assistant works through a checklist until the request is done, checks its results (an unchecked change is marked «Not checked»), stops if it repeats itself, and ends with a question when it needs you. When a request is expected to run longer than **«Becomes a task after»**, it continues as a background task and tells you; progress shows in Activity. With «Always (every request)» every request goes on as a task from the start: the chat says it is on it and tells you when it is done. Coding-agent work is always a task; see [Programming agents and Linux machines](programming-agents-and-linux-machines.md).
+
+**Understanding first.** Before it answers or acts, every message has the assistant settle four things in order: what you want and where, how it can do it (searching for a tool before saying it cannot), what it already has, and what is missing, which it gets with a tool or, when only you know it, with one short question. A question about what it can do or reach (a folder, an app, a permission) is answered by checking it then. Every message also carries today's date: a name the assistant does not recognise for certain, or that may be newer than its model, is looked up first, and the web search and the page reader go with every message when the assistant has them.
+
+**Source checks.** When you ask for a text to deliver (a post, an article, a report) and the assistant wrote it without reading any source, the server makes it look the subject up before the text reaches you: it is written again if what it finds changes anything. A text that nothing could look up ends with «Not checked against any source». Without a search engine (Connections › Web) it can only read pages it knows of. This holds in the chat, in a thread, in a task and in a call; a mail rule gets the instruction but not the extra round.
 
 Before it starts, the assistant gets a short list of what this run cannot do (free commands without network, no coding agent, a background task cannot schedule…), and the server checks its plan against it. If something is missing it says so once, with the setting and a Yes when the chat may change it; hard lines are never offered.
 
@@ -85,9 +94,10 @@ Set limits for the server in **Connections › More options › «Work limits»*
 | --- | --- | --- | --- |
 | Tool calls | 60 | 150 | message: 16, 30, 60, 100, 200; task: 40, 80, 150, 300, 500 |
 | Rounds it continues by itself | 8 | 20 | 2, 4, 8, 12, 20, 40 |
+| «Source checks before delivering a text (0: never)» | 1 | 1 | 0, 1, 2 |
 | Tokens | 4 million | 4 million | 0.5, 1, 2, 4, 8 million |
-| «Becomes a task after», local model | 20 minutes | — | 5, 10, 20, 30, 60 minutes |
-| «Becomes a task after», cloud model | 10 minutes | — | 2, 5, 10, 15, 30 minutes |
+| «Becomes a task after», local model | 20 minutes | — | «Always (every request)», 5, 10, 20, 30, 60 minutes |
+| «Becomes a task after», cloud model | 10 minutes | — | «Always (every request)», 2, 5, 10, 15, 30 minutes |
 | Time limit of a background task | — | 30 minutes | 15, 30, 60, 120, 240 minutes |
 | «Items published per task run» | — | 20 | For tasks and feed subscriptions that post each item |
 | «Items published per day» | — | 100 | The same |

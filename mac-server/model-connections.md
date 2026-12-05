@@ -91,6 +91,16 @@ Menus list models that fit first. On save:
 
 If a provider rejects tools or images, the card records it and the message is resent once without them. A message that would not fit loses its oldest history, and attachments take at most part of the context. Change these in Connections › More options… › «When a model cannot do something».
 
+Three more rules there, all on by default:
+
+| Rule | What it does |
+| --- | --- |
+| «Retry when the provider fails or the connection drops» | The message is sent again up to twice; a recurring task tries once more a few minutes later. |
+| «Ask again for an empty or unreadable answer» | One more request when the answer came back empty or could not be read. |
+| «Answer with another model when one fails» | Once, with the assistant's other model or Apple's model on this Mac, and only one the conversation's privacy allows. The reply says which model answered. |
+
+A failure is explained in the person's language with what to do, and with a «Try again» button when it may pass.
+
 ### Lists from the account
 
 «Add and test» lists the provider's models without sending a conversation; «Refresh» asks again. Switched-off models stay off, new ones are on, and a model a saved choice names stays listed. If one in use is retired or gone, you see which assistants use it, with a link.

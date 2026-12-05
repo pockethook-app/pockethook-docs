@@ -41,6 +41,8 @@ The tab lists links from all your servers, newest first. A link is saved when a 
 
 Empty, the tab shows "No links yet". If the list cannot be read, it shows "Unable to Load Links" with "Retry".
 
+With a Mac Server, the assistant can find the links it sent you too: ask in the chat or on a call ("the recipe link you sent me").
+
 **Searching and filtering.** "Search links or servers" searches addresses, the text of the message that carried each link, and server names. With more than one server, the filter button next to the field shows one server's links, or "All". Pull down to reload.
 
 | Action | How |

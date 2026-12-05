@@ -88,6 +88,13 @@ Server-wide pages, listed alphabetically in the interface language (so the order
 | Usage | What each connection, model and assistant used, and monthly limits. | [maintenance-usage-and-costs.md](maintenance-usage-and-costs.md) |
 | Guide | The built-in help. See [The built-in guide](#the-built-in-guide). | This page |
 
+## Server name
+
+Home › Preferences › «Server name» gives this server a name of your own: one line of up to 60 characters, saved when you press Return or leave the field. Left empty, the server is called as this Mac is in System Settings › General › Sharing.
+
+- The name shows at the top of Settings and of Home, goes in the file names of the backups made from then on (earlier backups keep their names and are still recognised), and is what a device paired with no assistant calls this server.
+- The administrator can also change it from the chat: «call this server Casa».
+
 ## Interface language
 
 Home › Preferences › Interface language: English (default) or Spanish.

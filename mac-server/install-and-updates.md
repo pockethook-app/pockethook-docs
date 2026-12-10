@@ -93,7 +93,7 @@ Updates come only from the official repository's releases. If the list of versio
 
 ## Moving the copy out of Downloads or a disk image
 
-A copy opened from the disk image or the Downloads folder runs from a read-only or temporary location and cannot update. The Updates section then shows «Move PocketHook to the Applications folder to receive updates.» instead of the settings. Quit PocketHook, drag it into Applications, and open it from there; checks start again.
+A copy opened from the disk image or the Downloads folder runs from a read-only or temporary location and cannot update. The Updates section then shows «Move PocketHook to the Applications folder to receive updates.» instead of the settings. Quit PocketHook, drag it into Applications, and open it from there; checks start again. Until then it registers nothing to open at login or to reopen by itself either: Home › «To review» says so, and «Start at login» chosen meanwhile is applied when you open the copy in Applications.
 
 Only the copy from the public download updates itself; any other copy says so in the Updates section.
 

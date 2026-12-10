@@ -16,7 +16,7 @@ Every value here returns to its default with «Reset».
 - **«Start at login»** opens PocketHook when you log in. With nobody logged in, nothing runs: after a power cut on a Mac with FileVault, someone must type the Mac's password.
 - **«Reopen if it closes unexpectedly»** (on by default with «Start at login») reopens PocketHook within 30 seconds after a crash or «Force Quit», but not after «Quit PocketHook», a replacement copy or a killed process.
 - If the Mac turns off or PocketHook closes while it protects the data or removes the protection, it carries on where it was when PocketHook opens again ([data protection](encryption-backups-and-recovery.md#if-the-power-goes-while-it-converts)).
-- When the server quits, it first lets memory writes still running finish (a few seconds at most).
+- When the server quits, it first lets memory writes still running finish (a few seconds at most) and stops the Claude Code sessions its programming tasks left in the background.
 
 ### Capacity
 

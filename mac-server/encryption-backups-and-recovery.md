@@ -207,7 +207,7 @@ Made while the server works and checked after writing, backups always hold peopl
 2. Store the recovery key (26 characters, shown once) outside this Mac.
 3. Type it back in «Recovery key…». Until then, Home › To review and the menu bar ask for it.
 
-PocketHook never keeps the key. It is needed on another Mac or when credentials are included. «New recovery key…» applies once typed back; older backups keep the old key, and opening a backup also tries the earlier keys this Mac knows.
+PocketHook never keeps the key. It is needed on another Mac or when credentials are included. Its lock is hybrid post-quantum (ML-KEM-768 together with X25519; [what encrypts what](../reference/cryptography.md)), so a backup someone keeps today stays closed to a future quantum computer too. «New recovery key…» applies once typed back; older backups keep the old key, and opening a backup also tries the earlier keys this Mac knows.
 
 **This Mac's key.** Each server also has a key of its own in this Mac's keychain, which only the signed PocketHook app can ask for; data protection encrypts with it. Once you confirm the backups' recovery key, PocketHook locks this key with it too, so a move to another Mac or a keychain reset can recover it; until then Home › To review shows «Confirm the recovery key so this Mac's key can be recovered». If the key is lost while nothing is encrypted with it, PocketHook makes a new one by itself and says so in Activity.
 
@@ -250,7 +250,7 @@ Deleted data stays in earlier backups, Time Machine and the pre-restore folder u
 On the Mac only. Nothing changes until the last confirmation.
 
 1. Maintenance › Backups › «Restore…», then «Choose a backup…».
-2. If it was made on another Mac or carries credentials, type the recovery key and choose «Open».
+2. If it was made on another Mac or carries credentials, type the recovery key and choose «Open». A backup made by a newer PocketHook than this one is not opened and says so: update first.
 3. The preview shows date, version, people, assistants, devices and what is missing.
 4. «Prepare the restore» unpacks and checks it.
 5. «Restore…», then «Restore and open again». The server is replaced, never merged, and PocketHook reopens.

@@ -16,11 +16,11 @@ In This Mac › «Talk and shortcuts», assign an assistant you belong to (its o
 | Setting | Default | What it does |
 |---|---|---|
 | «Show what is said» | Off | Shows your words and the reply in the notice. A reply that is not spoken, or whose voice fails, always shows. |
-| «Speak the replies» | On | Reads replies aloud with the assistant's voice. |
+| «Speak the replies» | On | Reads replies aloud with the assistant's voice. An ElevenLabs voice starts to sound while the reply is still arriving. |
 | «Siri and Shortcuts can ask» | On | Lets Siri and Shortcuts message the assigned assistant. |
 | «Shortcuts can use my memory and messages» | On | Any program can run a shortcut you made, with words of its own, and the reply uses your memory and messages as in the chat. Off: what Siri and Shortcuts ask starts in a conversation of its own, erased after the reply, without your memory, documents, messages, files, threads, mail, tasks, files on this Mac or MCP services; calendar, reminders, contacts, the screen, app control, commands, shortcuts, the web and the guide stay. |
 
-Shortcut voice is a conversation of its own and never goes into a chat or thread. Only what a reply has to show (an image it made for you, a file, a link, a table) is left in your latest chat with that assistant, marked as coming from the Mac's voice, and the voice says it is there. Siri and the Mac's chat window continue your latest chat with the assigned assistant; all act as the Mac owner. Siri needs the Mac unlocked; the phrase is «Ask PocketHook Mac Server». To answer Yes or No, say the phrase, then «yes» or «no». A message a shortcut fills in beforehand never answers a question. With «Shortcuts can use my memory and messages» off, a question such a reply ends with keeps waiting: answer it in the PocketHook app on your iPhone (its questions, its notification or the Watch). Voice on the Mac and calls are not Shortcuts and keep everything.
+Shortcut voice is a conversation of its own and never goes into a chat or thread. It is answered by the «Conversation model» of the assistant's Voice page when one was chosen there, as in a call, and by the chat's model otherwise. Only what a reply has to show (an image it made for you, a file, a link, a table) is left in your latest chat with that assistant, marked as coming from the Mac's voice, and the voice says it is there. Siri and the Mac's chat window continue your latest chat with the assigned assistant; all act as the Mac owner. Siri needs the Mac unlocked; the phrase is «Ask PocketHook Mac Server». To answer Yes or No, say the phrase, then «yes» or «no». A message a shortcut fills in beforehand never answers a question. With «Shortcuts can use my memory and messages» off, a question such a reply ends with keeps waiting: answer it in the PocketHook app on your iPhone (its questions, its notification or the Watch). Voice on the Mac and calls are not Shortcuts and keep everything.
 
 ## iPhone shortcuts
 
@@ -67,6 +67,8 @@ With an ElevenLabs engine and voice, calls use the assistant's voice. Otherwise 
 | «Where the conversation is saved» | «In the chat» | Or «New private thread for each call», or «Call only · summarized memory». Each person can override it in the app. |
 | «Speech model in calls» | Engine | Mistral and ElevenLabs only. |
 
+With a Mistral or ElevenLabs engine, «Conversation model» chooses what answers in calls.
+
 Calls keep memory, tools and permissions; Yes or No questions are approved by saying yes ([Questions](../protocol/questions.md)). Local-only people can call only with a local engine. No calls in safe mode. In the panel, an administrator changes «Audio replies in chat» and «Calls» for a person in Server → People and profiles → the person → «Can».
 
 **What you send during a call.** While a call is open, what the person sends in the chat the call was started from (a photo, a PDF, a document, audio, a video, any file, or words) is the call's: the chat does not answer it in writing. Once nobody is speaking, the call says it arrived and does what was asked, in the message or earlier in the call; with no instructions it names what came and asks what to do. When that takes a while, a call with an ElevenLabs or Mistral voice first says it got it. Files shared into that chat from another app go to the call too.
@@ -95,6 +97,8 @@ An optional address for the assistant, never yours, in Assistants › the assist
 | «Receive instantly (IDLE)» | On | Otherwise checked every two minutes. |
 
 **Known senders** are addresses and domains (including subdomains) whose mail the assistant reads, always as data. «Mail from anyone else»: «Keep without reading» (default, opened only when asked and confirmed), «Ignore», or «Read everything». «Tell its people about new mail»: known senders (default), everyone, or never. «Move to a folder for review» (off) moves it to «Folder for review» («To Review»), at most 300 a day (10 to 2,000); «Move what's there now» does the inbox after asking.
+
+**Attachments.** The server keeps up to 2 GB of attachments for a mailbox; mail from senders it does not know can fill at most half of that. Past the limit a message is kept without its attachments and says so. A message is read up to 16 levels of parts inside parts and 2,000 parts; what lies deeper is left unread.
 
 **Orders by mail.** A person's mail is an order only when the provider verifies it (DMARC, or aligned DKIM without a DMARC policy). Addresses are set in Users › the person › Mail, or in the panel's Server → People and profiles → the person → «Mail». Per person: «Their mail is an order» (on) and «Answer their mail» («By mail», «In the chat» or «Both»). Answers also appear in the person's chat. A request older than the margin in Maintenance › Keep running › Tasks (2 hours) asks «Shall I do it now?»; unanswered in 24 hours, it is not done.
 
@@ -134,6 +138,8 @@ Protocol: [Feed: reading](../protocol/feed-reading.md), [Feed: writing and visib
 | «Public threads on this Mac» | On | Off makes public threads with assistants private for good. |
 | «Servers can read public threads as context» | On | Context only, never answered in. |
 | «Coordination between threads» | On | «Parts of a message passed on» 3 (1, 2, 3 or 5); «Steps for each person in a day» 20 (5, 10, 20 or 50). |
+
+When an assistant looks for a thread of yours that is about what you ask, to offer to continue there, a thread counts as related only when it shares at least two of the words that say what you ask, and those are at least half of it; how you ask («find me», «look up») and a word most of your threads have do not make two requests the same matter. Whether the app looks, and what it does when it finds one, is its «Look for related threads» setting ([Feed, people and calls on the iPhone](../ios/feed-people-and-calls.md)).
 
 In a shared thread the assistant answers only posts that mention it, as whoever asked. One reply runs at a time, with up to five posts waiting. Only the people in a thread see it. Tasks, [feed subscriptions](feed-subscriptions.md) and mail rules can post to threads; see [Tasks, routines and web](tasks-routines-and-web.md).
 

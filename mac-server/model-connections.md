@@ -95,7 +95,7 @@ Three more rules there, all on by default:
 
 | Rule | What it does |
 | --- | --- |
-| «Retry when the provider fails or the connection drops» | The message is sent again up to twice; a recurring task tries once more a few minutes later. |
+| «Retry when the provider fails or the connection drops» | The message is sent again up to twice; a recurring task tries once more a few minutes later. This covers a model used through a ChatGPT sign-in that fails before any word of its answer arrives. Only the request to the model is repeated: tools never run twice. |
 | «Ask again for an empty or unreadable answer» | One more request when the answer came back empty or could not be read. |
 | «Answer with another model when one fails» | Once, with the assistant's other model or Apple's model on this Mac, and only one the conversation's privacy allows. The reply says which model answered. |
 

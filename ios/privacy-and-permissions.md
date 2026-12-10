@@ -19,7 +19,7 @@ The app connects to your servers over [HTTPS](../quickstart/https-for-your-serve
 - The setup QR code holds a temporary, single-use code, not the permanent token ([pairing](../protocol/pairing-and-setup.md)).
 - Removing a server deletes only its local credentials, not data the server holds.
 
-On a PocketHook Mac Server you added by scanning its QR code the connection is end-to-end encrypted, each person has their own account, and the administrator cannot read others' conversations through PocketHook. The Mac may send your messages, attachments and voice to the model, speech and voice providers its administrator connected. You can [limit what leaves the Mac](../mac-server/people-assistants-and-profiles.md).
+On a PocketHook Mac Server you added by scanning its QR code the connection is end-to-end encrypted ([what encrypts what](../reference/cryptography.md)), each person has their own account, and the administrator cannot read others' conversations through PocketHook. The Mac may send your messages, attachments and voice to the model, speech and voice providers its administrator connected. You can [limit what leaves the Mac](../mac-server/people-assistants-and-profiles.md).
 
 ### iCloud, if you turn sync on
 

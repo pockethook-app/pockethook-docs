@@ -286,4 +286,5 @@ Copies of the encrypted volume open only with the recovery code current when mad
 - [Maintenance, usage and costs](maintenance-usage-and-costs.md)
 - [Troubleshooting](troubleshooting.md)
 - [Security for servers](../protocol/security-for-servers.md)
+- [Cryptography: what encrypts what](../reference/cryptography.md)
 - [Glossary](../reference/glossary.md)

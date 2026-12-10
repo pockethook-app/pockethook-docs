@@ -36,6 +36,8 @@ When a person pairs with a Mac Server by scanning its QR code, the connection be
 - If the Mac answers with a different identity, the app refuses it: "The server identity differs from the saved QR. Verify the Mac Server before pairing again."
 - The chat shows a small lock with the text "App–Mac connection encrypted" only when every route the app may use for that conversation is encrypted. When one route is not, the lock is not shown.
 
+The key exchange is hybrid post-quantum (ML-KEM-768 together with X25519) and the content is sealed with AES-256-GCM; the algorithms are named in [reference/cryptography.md](../reference/cryptography.md).
+
 What it does not protect: it covers the hop between the iPhone app and the Mac. It is not encryption between people, and it does not cover the model providers or other services the Mac Server uses on its side.
 
 Several features on this page need this connection: native push, incoming calls and the server pages shown inside the app. A connection set up by hand, and any third-party server, uses ordinary HTTPS with a bearer token, described in [transport-and-auth.md](transport-and-auth.md). The QR field that carries the fingerprint is listed in [pairing-and-setup.md](pairing-and-setup.md); third-party servers leave it out.

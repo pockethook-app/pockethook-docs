@@ -48,7 +48,7 @@ The protocol has no version number of its own. It grows by capability names such
 | [ios/](ios/README.md) | The iPhone app, for the person using it. |
 | [mac-server/](mac-server/README.md) | The Mac Server, for its owner. |
 | [sdk/](sdk/README.md) | The TypeScript SDK, function by function. |
-| [reference/](reference/glossary.md) | Glossary, conventions and the YAML lists. |
+| [reference/](reference/glossary.md) | Glossary, conventions, [what encrypts what](reference/cryptography.md) and the YAML lists. |
 
 Features that work only between the iPhone app and the Mac Server (the end-to-end encrypted connection, native push, incoming calls, connection offers) are described by what they do in [protocol/first-party-features.md](protocol/first-party-features.md). Their wire formats are not part of the public contract.
 

@@ -92,6 +92,7 @@ The protocol is small at its base: the app POSTs each message to the server URL 
 ## Reference
 
 - [Glossary](reference/glossary.md): the terms these pages use, each linked to the page that owns it.
+- [Cryptography: what encrypts what](reference/cryptography.md): the algorithms by name (hybrid post-quantum key exchange with ML-KEM-768 and X25519, AES-256-GCM, SQLCipher, the Secure Enclave), which signatures are classical, and what none of it covers.
 - [Conventions and versioning](reference/conventions-and-versioning.md): versioning by capability, additive-only rule, strict exceptions, counting units, ids, dates, caching and language.
 - [Capabilities (YAML)](reference/capabilities.yaml): every capability name with its summary, routes, page and SDK support.
 - [Endpoints (YAML)](reference/endpoints.yaml): every documented route with method, path, auth, capability and page.

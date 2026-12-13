@@ -105,7 +105,7 @@ A failure is explained in the person's language with what to do, and with a «Tr
 
 «Add and test» lists the provider's models without sending a conversation; «Refresh» asks again. Switched-off models stay off, new ones are on, and a model a saved choice names stays listed. If one in use is retired or gone, you see which assistants use it, with a link.
 
-For a ChatGPT account, «What it offers» shows the models the account last reported (with the date), or the list shipped with the app until the account answers; the account may not offer every one, and a refused model says so in the chat. «Update now» asks again.
+For a ChatGPT account, «What it offers» shows the models ChatGPT last listed for this server's own ChatGPT sign-in (with the date); no Codex is needed on the Mac. When ChatGPT does not give the list, the server asks the Codex sign-in on this Mac instead, if there is one; a Codex that is not up to date may leave out the newest models. Until either has answered, it is the list shipped with the app. The footer says which of the three is in use; the account may not offer every model, and a refused model says so in the chat. «Update now» asks again, and so does a ChatGPT sign-in.
 
 ### When a provider refuses
 

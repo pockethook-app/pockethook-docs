@@ -123,7 +123,7 @@ Other sections: **Voice** (calls and minutes; [Voice, mail and threads](voice-ma
 Configuration › Model prices uses models.dev; a copy ships in the app, and «Prices in use» says which copy and from which day. «Price…» always wins.
 
 - «Update now» downloads the catalog once and reports the result.
-- «Update automatically» (off by default) checks at most once a week, and once a day refreshes the models of a Codex sign-in ([Model connections](model-connections.md)).
+- «Update automatically» (off by default) checks at most once a week, and once a day asks ChatGPT, with this server's own ChatGPT sign-in, which models the subscription offers ([Model connections](model-connections.md#lists-from-the-account)).
 
 A download is rejected if larger than 20 MB, missing a major provider, losing more than one in ten priced models, or moving more than one in ten prices more than five times; a single price that moves that far, or to 0, is kept at its old value. Recorded turns keep their cost. Asking by chat needs a Yes ([Managing by chat](managing-by-chat.md)). In the panel: Server → Usage › «Model prices», with «Update now» and «Update automatically», for administrators.
 

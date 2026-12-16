@@ -52,9 +52,13 @@ The protocol has no version number of its own. It grows by capability names such
 
 Features that work only between the iPhone app and the Mac Server (the end-to-end encrypted connection, native push, incoming calls, connection offers) are described by what they do in [protocol/first-party-features.md](protocol/first-party-features.md). Their wire formats are not part of the public contract.
 
+## Questions and community
+
+Questions, ideas and setups to show go to the [PocketHook forum](https://github.com/pockethook-app/pockethook-mac-server/discussions), on GitHub Discussions. It covers the iPhone app, the Mac Server and the SDK. Anyone can read it; writing needs a GitHub account. The forum is public: leave out tokens, pairing codes and private addresses.
+
 ## Contributing
 
-Issues are welcome; pull requests are not accepted. Security problems are reported privately. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Issues about this documentation are welcome; pull requests are not accepted. Security problems are reported privately. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 

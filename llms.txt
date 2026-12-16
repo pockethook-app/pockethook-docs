@@ -9,6 +9,7 @@ The protocol is small at its base: the app POSTs each message to the server URL 
 - [README](README.md): what PocketHook is, where to start by audience, and the state of each product.
 - [AGENTS](AGENTS.md): ordered recipe for a coding agent to build a compatible server, and the hard rules of the protocol.
 - [Contributing](CONTRIBUTING.md): issues welcome, pull requests not accepted, what never to post, and reporting security problems privately.
+- [Forum](https://github.com/pockethook-app/pockethook-mac-server/discussions): questions, ideas and setups about the iPhone app, the Mac Server and the SDK (GitHub Discussions, public).
 - [Licence](LICENSE): the documentation is licensed under CC BY 4.0.
 
 ## Quick start
